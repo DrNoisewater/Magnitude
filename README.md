@@ -1,18 +1,24 @@
 # Magnitude
 
-An interactive zoom through the sizes of everything — from the observable universe (~10²⁷ m) down to the Planck length (~10⁻³⁵ m), about 62 powers of ten.
+Zoom from the whole observable universe (~10²⁷ m) down to the Planck length (~10⁻³⁵ m) — about 62 "zoom steps", each ×10.
+Made to make *differences in size* easy to feel, explained simply enough for a five-year-old.
 
-## Features
+## What's in it
+- **Cinematic GPU rendering**: real 3D spinning planets built from NASA global maps (Earth with city lights at night and real clouds), a boiling Sun with corona, a shader star sky with the Milky Way, bloom, warp blur when zooming fast, film grain and documentary-style titles.
+- **Real photos** where they exist: Hubble Ultra Deep Field, the Milky Way, Andromeda, the Sun (SDO), Earth (DSCOVR), Moon, Mars, Jupiter, Saturn. Credits are in the ⓘ panel.
+- **Drawn in code** where no camera can go (or no free photo was available): cosmic web, Betelgeuse, atoms, molecules, DNA, cells, bacteria, virus, nucleus, proton, quark, quantum foam.
+- **Things stand side by side or nest inside each other**, always to true scale: the Sun next to the planets, a whale next to you, the nucleus hidden inside the atom.
+- **"109 Earths fit across"**: the smaller thing is drawn over and over across the bigger one so you can count it.
+- **Zoom steps from you**, a live scale bar, and a "screen is about … wide" readout.
+- **Compare tool**: pick any two things — "If an atom's nucleus were a marble, the atom would be 409 m: about the size of the Eiffel Tower."
+- **Two guided trips**: "Do fingers touch?" (zoom in) and "Blast off!" (zoom out).
+- Simple explanation first; **More facts** for grown-ups.
 
-- **Continuous zoom** — pinch, scroll, drag up/down, or drag the side rail. Arrow keys and `+`/`-` work too.
-- **Objects drawn to scale** — the observable universe, Laniakea, the Local Group, the Milky Way, nearby stars, the heliosphere, the Solar System, Betelgeuse, the Sun, Jupiter, Earth, Everest, a blue whale, you, and on down to atoms, nuclei, protons, quarks and the Planck length.
-- **Power-of-ten rings** and a live readout of how wide the screen is at the current zoom.
-- **"Do fingers ever touch?" journey** — a guided, auto-playing tour into the gap between two fingertips: ridges → skin cells → bacteria → virus → molecules → electron-cloud repulsion → atom → nucleus → proton → quark → the edge of experiment → the desert → Planck foam.
+## Files
+- `index.html` – page; `css/style.css` – styles
+- `js/data.js` – every object, its size, simple + grown-up text, trips, comparisons, photo credits
+- `js/art.js` – everything drawn in code
+- `js/app.js` – zoom engine, layout, card, compare tool, gestures
+- `assets/img/*.webp` – photos
 
-## Running
-
-It's one self-contained HTML file with no build step. Open `index.html` in any modern browser, or serve the folder with any static host (e.g. GitHub Pages).
-
-## Notes on accuracy
-
-Sizes are approximate. Wherever the science is uncertain the cards say so: quarks have no measured size, and quantum foam at the Planck scale is still theory.
+No build step. Serve the folder with any static host (e.g. GitHub Pages). Opening `index.html` directly also works.
