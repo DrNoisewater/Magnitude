@@ -1,0 +1,378 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Magnitude</title>
+<meta name="claude:search" content="An interactive zoom through the sizes of things, from the observable universe down to the Planck length, in the spirit of Powers of Ten and Scale of the Universe. Pinch, scroll or drag the side rail to zoom across 62 powers of ten, with each object drawn to scale and explained. A guided journey zooms into the gap between two touching fingertips to show why atoms never really touch.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;500;600;700&display=swap">
+<style>
+:root{color-scheme:dark;--ink:#eef1ff;--dim:#a8aed0;--acc:#7fe0ff;--hot:#ff7a9c;--panel:rgba(9,11,26,.78)}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0;height:100%;background:#04050d;color:var(--ink);font:16px/1.5 Outfit,system-ui,sans-serif;overflow:hidden;-webkit-tap-highlight-color:transparent}
+button{font:inherit;color:inherit;cursor:pointer}
+button:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<style>
+#cv{position:fixed;inset:0;width:100%;height:100%;touch-action:none;display:block}
+#top{position:fixed;left:0;top:0;padding:calc(env(safe-area-inset-top) + 14px) 16px 0 calc(env(safe-area-inset-left) + 16px);pointer-events:none;text-shadow:0 1px 8px #000}
+#top h1{margin:0;font-size:15px;font-weight:500;color:var(--dim)}
+#pow{font-size:40px;font-weight:700;line-height:1.05;letter-spacing:-.01em}
+#pow small{font-size:22px;font-weight:500;color:var(--dim)}
+#sw{font-size:14px;color:var(--dim)}
+</style>
+<canvas id="cv" aria-label="Zoomable scale of the universe"></canvas>
+<header id="top"><h1>Magnitude</h1><div id="pow">10⁰ <small>m</small></div><div id="sw">Screen ≈ 1 m</div></header>
+
+<style>
+#rail{position:fixed;right:calc(env(safe-area-inset-right) + 10px);top:calc(env(safe-area-inset-top) + 16px);height:min(46vh,420px);width:44px;display:flex;flex-direction:column;align-items:center;gap:4px;font-size:11px;color:var(--dim);user-select:none}
+#track{position:relative;flex:1;width:44px;touch-action:none;cursor:ns-resize}
+#track::before{content:"";position:absolute;left:21px;top:0;bottom:0;width:2px;border-radius:2px;background:linear-gradient(#ff9d6c,#7fb4ff 35%,#86e3b0 55%,#c58bff 72%,#ff7a9c 85%,#fff)}
+#thumb{position:absolute;left:12px;width:20px;height:20px;margin-top:-10px;border-radius:50%;background:#fff;box-shadow:0 0 0 4px rgba(127,224,255,.35),0 0 18px rgba(127,224,255,.8)}
+.tick{position:absolute;left:19px;width:6px;height:2px;background:rgba(255,255,255,.5)}
+</style>
+<div id="rail" aria-hidden="true"><span>big</span><div id="track"><div id="thumb"></div></div><span>tiny</span></div>
+
+<style>
+#dock{position:fixed;left:0;right:0;bottom:0;padding:0 calc(env(safe-area-inset-right) + 12px) calc(env(safe-area-inset-bottom) + 12px) calc(env(safe-area-inset-left) + 12px);display:flex;flex-direction:column;gap:10px;pointer-events:none}
+#dock>*{pointer-events:auto}
+#chips{display:flex;gap:8px;overflow-x:auto;scrollbar-width:none;padding:2px}
+#chips::-webkit-scrollbar{display:none}
+#chips button{flex:none;min-height:40px;padding:0 14px;border-radius:20px;border:1px solid rgba(255,255,255,.16);background:rgba(15,18,40,.7);backdrop-filter:blur(8px);font-size:14px}
+#chips button.go{background:linear-gradient(90deg,#ff7a9c,#c58bff);border:0;font-weight:600;color:#14061a}
+#card{max-width:460px;background:var(--panel);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);border:1px solid rgba(255,255,255,.1);border-radius:18px;padding:14px 16px 14px}
+#meta{font-size:13px;color:var(--acc);display:flex;justify-content:space-between;gap:8px}
+#nm{margin:2px 0 0;font-size:26px;line-height:1.1;font-weight:700}
+#sz{font-size:15px;color:var(--dim);margin-top:2px}
+#sz b{color:var(--ink);font-weight:600}
+#fx{margin:6px 0 0;font-size:15px;line-height:1.42;max-height:26vh;overflow:auto}
+@media(min-width:900px){#fx{max-height:40vh;font-size:16px}}
+#jctl{display:flex;gap:8px;margin-top:12px}
+#jctl[hidden]{display:none}
+#jctl button{flex:1;min-height:44px;border-radius:12px;border:1px solid rgba(255,255,255,.16);background:rgba(255,255,255,.06);font-size:15px}
+#jctl #jplay{background:rgba(127,224,255,.16);border-color:rgba(127,224,255,.5)}
+#bar{height:3px;border-radius:3px;background:rgba(255,255,255,.1);margin-top:10px;overflow:hidden}
+#bar i{display:block;height:100%;width:0;background:linear-gradient(90deg,#ff7a9c,#c58bff,#7fe0ff)}
+#hint{font-size:12.5px;color:var(--dim);margin-top:8px}
+@media(min-width:900px){#dock{flex-direction:column-reverse;align-items:flex-start}#card{max-width:420px}}
+</style>
+<div id="dock">
+  <section id="card" aria-live="polite">
+    <div id="meta"><span id="tag">Zoom anywhere</span><span id="step"></span></div>
+    <h2 id="nm">You</h2>
+    <div id="sz"></div>
+    <p id="fx"></p>
+    <div id="bar" hidden><i id="bari"></i></div>
+    <div id="jctl" hidden><button id="jprev" aria-label="Previous stop">◀ Back</button><button id="jplay">Pause</button><button id="jnext" aria-label="Next stop">Next ▶</button><button id="jexit" aria-label="Exit journey">✕</button></div>
+    <div id="hint">Pinch, scroll, or drag up/down to zoom · drag the rail to fly</div>
+  </section>
+  <nav id="chips"></nav>
+</div>
+
+<script>
+{
+// ---------- utilities ----------
+const cv=document.getElementById('cv'),c=cv.getContext('2d');
+const $=id=>document.getElementById(id);
+function mulberry32(a){return function(){a|=0;a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}}
+const R=mulberry32(11);
+const rnd=(a=0,b=1)=>a+(b-a)*R();
+const gauss=()=>{let u=0,v=0;while(!u)u=R();while(!v)v=R();return Math.sqrt(-2*Math.log(u))*Math.cos(2*Math.PI*v)};
+const clamp=(v,a,b)=>v<a?a:v>b?b:v;
+const TAU=Math.PI*2;
+const SUP={'-':'⁻','0':'⁰','1':'¹','2':'²','3':'³','4':'⁴','5':'⁵','6':'⁶','7':'⁷','8':'⁸','9':'⁹'};
+const sup=n=>String(n).split('').map(ch=>SUP[ch]||ch).join('');
+const nice=x=>x>=1000?Math.round(x).toLocaleString('en-US'):String(+x.toPrecision(x>=100?3:2));
+function sci(m){let e=Math.floor(Math.log10(m)),k=+(m/10**e).toPrecision(2);if(k>=10){k=1;e++}return(k===1?'':k+' × ')+'10'+sup(e)}
+function fmt(m){const ly=9.4607e15,au=1.496e11;
+  if(m>=ly*1e9)return nice(m/ly/1e9)+' billion light-years';
+  if(m>=ly*1e6)return nice(m/ly/1e6)+' million light-years';
+  if(m>=ly*0.1)return nice(m/ly)+' light-years';
+  if(m>=au*0.5)return nice(m/au)+' AU';
+  if(m>=1e3)return nice(m/1e3)+' km';
+  if(m>=1)return nice(m)+' m';
+  if(m>=1e-2)return nice(m*100)+' cm';
+  if(m>=1e-3)return nice(m*1e3)+' mm';
+  if(m>=1e-6)return nice(m*1e6)+' µm';
+  if(m>=1e-9)return nice(m*1e9)+' nm';
+  if(m>=1e-12)return nice(m*1e12)+' pm';
+  if(m>=1e-16)return nice(m*1e15)+' fm';
+  return sci(m)+' m'}
+function vsYou(size){const ratio=size/1.7,lg=Math.log10(ratio);
+  if(Math.abs(lg)<0.15)return 'About your height';
+  if(lg>0)return lg<3?nice(ratio)+'× your height':'10'+sup(Math.round(lg))+'× your height';
+  return lg>-3?nice(1/ratio)+'× smaller than you':'10'+sup(Math.round(-lg))+'× smaller than you'}
+function circ(x,y,r){c.beginPath();c.arc(x,y,Math.max(r,0.01),0,TAU)}
+function glow(x,y,r,inner,outer){const g=c.createRadialGradient(x,y,0,x,y,Math.max(r,0.01));g.addColorStop(0,inner);g.addColorStop(1,outer);c.fillStyle=g;circ(x,y,r);c.fill()}
+function label(t,x,y,col='rgba(238,241,255,.85)',sz=12,align='center'){c.font=`500 ${sz}px Outfit,system-ui,sans-serif`;c.textAlign=align;c.textBaseline='middle';c.fillStyle='rgba(0,0,0,.6)';c.fillText(t,x+1,y+1);c.fillStyle=col;c.fillText(t,x,y)}
+function dashed(r,col='rgba(255,255,255,.45)',w=1){c.save();c.setLineDash([5,5]);c.strokeStyle=col;c.lineWidth=w;circ(0,0,r);c.stroke();c.restore()}
+
+// ---------- precomputed geometry ----------
+const WEB=(()=>{const C=[],pts=[],edges=[];for(let i=0;i<55;i++){const a=rnd(0,TAU),d=Math.sqrt(R())*0.9;C.push([Math.cos(a)*d,Math.sin(a)*d])}
+  C.forEach((p,i)=>{for(let k=0;k<6;k++)pts.push([p[0]+gauss()*.022,p[1]+gauss()*.022,rnd(.8,1.6)]);
+    const ds=C.map((q,j)=>[(q[0]-p[0])**2+(q[1]-p[1])**2,j]).sort((a,b)=>a[0]-b[0]);
+    for(const [,j] of ds.slice(1,4)){if(j>i||ds.length<3){edges.push([p,C[j]]);for(let s=1;s<8;s++){const f=s/8;pts.push([p[0]+(C[j][0]-p[0])*f+gauss()*.01,p[1]+(C[j][1]-p[1])*f+gauss()*.01,rnd(.3,.7)])}}}});
+  return{pts,edges}})();
+const LAN=(()=>{const out=[],A=[0.08,-0.05];for(let i=0;i<120;i++){const a=rnd(0,TAU),d=0.25+Math.sqrt(R())*0.75;let x=Math.cos(a)*d,y=Math.sin(a)*d;const L=[[x,y]];
+  for(let s=0;s<50;s++){const dx=A[0]-x,dy=A[1]-y,m=Math.hypot(dx,dy);if(m<0.05)break;x+=dx/m*0.028-dy/m*0.011;y+=dy/m*0.028+dx/m*0.011;L.push([x,y])}out.push({L,ph:R()})}return out})();
+const GAL=(()=>{const B={};const add=(col,p)=>(B[col]=B[col]||[]).push(p);
+  for(let i=0;i<2600;i++){if(i<520){const d=Math.abs(gauss())*0.12,a=rnd(0,TAU);add('255,214,170',[Math.cos(a)*d,Math.sin(a)*d*0.85,rnd(.7,1.5)])}
+    else{const arm=i%4,d=0.1+0.9*Math.pow(R(),0.85),th=arm*Math.PI/2+Math.log(d/0.1)*2.1+gauss()*0.2;const x=Math.cos(th)*d+gauss()*0.022,y=Math.sin(th)*d+gauss()*0.022;
+      const q=R();add(q<.06?'255,140,190':q<.55?'175,205,255':'235,240,255',[x,y,rnd(.5,1.2)])}}return B})();
+const DWARF=Array.from({length:34},()=>{const a=rnd(0,TAU),d=Math.sqrt(R())*0.85;return[Math.cos(a)*d,Math.sin(a)*d]});
+const OORT=Array.from({length:420},()=>{const u=rnd(-1,1),a=rnd(0,TAU),s=Math.sqrt(1-u*u),rr=rnd(.11,.16);return[s*Math.cos(a)*rr,u*rr]});
+const BLOBS=Array.from({length:36},()=>[rnd(0,TAU),Math.sqrt(R())*0.85,rnd(.12,.3),rnd(0,TAU)]);
+const GRAN=Array.from({length:140},()=>{const a=rnd(0,TAU),d=Math.sqrt(R())*0.95;return[Math.cos(a)*d,Math.sin(a)*d,rnd(.02,.05)]});
+const LAND=Array.from({length:7},()=>{const cx=rnd(-.6,.6),cy=rnd(-.6,.6),s=rnd(.15,.38);return Array.from({length:16},(_,k)=>{const a=k/16*TAU,rr=s*(0.65+0.5*R());return[cx+Math.cos(a)*rr,cy+Math.sin(a)*rr]})});
+const CLOUD=Array.from({length:22},()=>[rnd(-.9,.9),rnd(-.9,.9),rnd(.1,.3),rnd(0,TAU)]);
+const BACT=(()=>{const o=[];for(let i=0;i<16;i++)o.push({x:rnd(-.9,.9),y:rnd(-.95,.95),a:rnd(0,TAU),l:rnd(.22,.36),rod:i%4!==0,ph:rnd(0,TAU)});return o})();
+const MOL=(()=>{const atoms=[],bonds=[];const COL={C:'#8d93a6',O:'#ff5f5f',N:'#5f8bff',H:'#f2f4ff',S:'#ffd24a'};const RAD={C:.04,O:.037,N:.038,H:.022,S:.05};
+  for(const side of[-1,1])for(let k=0;k<6;k++){let prev=null;const bx=side*(0.11+k*0.16);for(let y=-1.25;y<=1.25;y+=0.072){const q=R();const t=q<.62?'C':q<.78?'N':q<.94?'O':'S';const a={x:bx+rnd(-.035,.035),y:y+rnd(-.012,.012),t};atoms.push(a);if(prev)bonds.push([prev,a]);prev=a;
+    if(R()<.5){const h={x:a.x+side*rnd(.04,.06)*(R()<.5?-1:1),y:a.y+rnd(-.03,.03),t:'H'};atoms.push(h);bonds.push([a,h])}}}
+  atoms.forEach(a=>{a.c=COL[a.t];a.r=RAD[a.t]});return{atoms,bonds}})();
+const CLOUDPTS=Array.from({length:700},()=>{const a=rnd(0,TAU),shell=R()<.25;const d=shell?Math.min(1,Math.abs(gauss())*0.18):Math.min(1,0.25+Math.abs(gauss())*0.32);return[a,d,rnd(.002,.006)*(R()<.5?-1:1)]});
+const NUC=(()=>{const p=Array.from({length:12},(_,i)=>({x:rnd(-.4,.4),y:rnd(-.4,.4),z:rnd(-.4,.4),pr:i<6}));
+  for(let it=0;it<120;it++){for(const a of p){a.x*=.97;a.y*=.97;a.z*=.97}for(let i=0;i<12;i++)for(let j=i+1;j<12;j++){const a=p[i],b=p[j];let dx=b.x-a.x,dy=b.y-a.y,dz=b.z-a.z,d=Math.hypot(dx,dy,dz)||.01;if(d<.6){const f=(.6-d)/2/d;a.x-=dx*f;a.y-=dy*f;a.z-=dz*f;b.x+=dx*f;b.y+=dy*f;b.z+=dz*f}}}
+  return p.sort((a,b)=>a.z-b.z)})();
+const SEA=Array.from({length:34},()=>[rnd(-.8,.8),rnd(-.8,.8),rnd(0,TAU),rnd(2,6)]);
+const FOAM=Array.from({length:90},()=>[rnd(-1.1,1.1),rnd(-1.1,1.1),rnd(.04,.24),rnd(0,TAU),rnd(.6,2.2)]);
+const STARS=Array.from({length:260},()=>[R(),R(),rnd(.4,1.5),rnd(0,TAU)]);
+
+// ---------- draw functions (origin at object centre, r = half-size in px) ----------
+function galaxy(x,y,r,rot,sq){glow(x,y,r*0.55,'rgba(255,225,190,.55)','rgba(255,200,160,0)');if(r<5)return;
+  const cs=Math.cos(rot),sn=Math.sin(rot),pr=Math.max(.7,r*0.004);
+  for(const col in GAL){c.fillStyle=`rgba(${col},.85)`;for(const p of GAL[col]){const px=x+(p[0]*cs-p[1]*sn)*r,py=y+(p[0]*sn+p[1]*cs)*r*sq,s=pr*p[2];c.fillRect(px-s/2,py-s/2,s,s)}}}
+const D={
+universe(r,t){const g=c.createRadialGradient(0,0,r*.8,0,0,r*1.06);g.addColorStop(0,'rgba(255,120,60,0)');g.addColorStop(.75,'rgba(255,140,80,.4)');g.addColorStop(1,'rgba(255,110,60,0)');c.fillStyle=g;circ(0,0,r*1.06);c.fill();
+  c.strokeStyle='rgba(160,140,255,.28)';c.lineWidth=Math.max(.6,r*.003);c.beginPath();for(const [a,b] of WEB.edges){c.moveTo(a[0]*r,a[1]*r);c.lineTo(b[0]*r,b[1]*r)}c.stroke();
+  for(const p of WEB.pts){const s=Math.max(.8,r*.005*p[2]);c.fillStyle=`rgba(${p[2]>.75?'235,225,255':'170,150,255'},.9)`;c.fillRect(p[0]*r-s/2,p[1]*r-s/2,s,s)}
+  if(r>90){circ(0,0,3);c.fillStyle='#7fe0ff';c.fill();label('you are at the centre',0,16,'#7fe0ff',11);label('edge: cosmic microwave background',0,-r*.94,'rgba(255,180,140,.9)',12)}},
+laniakea(r,t){c.lineWidth=Math.max(.6,r*.002);c.strokeStyle='rgba(127,180,255,.35)';c.beginPath();for(const s of LAN){s.L.forEach((p,i)=>i?c.lineTo(p[0]*r,p[1]*r):c.moveTo(p[0]*r,p[1]*r))}c.stroke();
+  c.fillStyle='rgba(220,235,255,.95)';for(const s of LAN){const n=s.L.length;if(n<2)continue;const f=((t*.08+s.ph)%1)*(n-1),i=Math.floor(f),p=s.L[i],q=s.L[Math.min(n-1,i+1)],u=f-i;const sz=Math.max(1.2,r*.006);c.fillRect((p[0]+(q[0]-p[0])*u)*r-sz/2,(p[1]+(q[1]-p[1])*u)*r-sz/2,sz,sz)}
+  glow(.08*r,-.05*r,r*.12,'rgba(255,220,170,.5)','rgba(255,200,150,0)');
+  if(r>90){label('Great Attractor',.08*r,-.05*r-r*.13,'rgba(255,225,190,.9)',11);circ(-.55*r,.3*r,3);c.fillStyle='#7fe0ff';c.fill();label('Milky Way',-.55*r,.3*r+13,'#7fe0ff',11)}},
+localgroup(r,t){for(const p of DWARF){c.fillStyle='rgba(200,210,255,.6)';c.fillRect(p[0]*r-1,p[1]*r-1,2,2)}
+  galaxy(-.25*r,.05*r,.01*r*3,t*.01,1);galaxy(.25*r,-.05*r,.022*r*2.4,.4,.35);galaxy(.31*r,.12*r,.006*r*2.4,1,.7);
+  if(r>60){label('Milky Way',-.25*r,.05*r+16,'#7fe0ff',11);label('Andromeda',.25*r,-.05*r-16,'rgba(238,241,255,.85)',11);label('Triangulum',.31*r,.12*r+13,'rgba(238,241,255,.6)',10);
+    c.strokeStyle='rgba(255,255,255,.3)';c.setLineDash([3,4]);c.beginPath();c.moveTo(-.22*r,.04*r);c.lineTo(.21*r,-.04*r);c.stroke();c.setLineDash([]);label('2.5 million light-years',0,-.02*r-10,'rgba(238,241,255,.7)',10)}},
+milkyway(r,t){galaxy(0,0,r,t*.015,1);if(r>70){const a=t*.015+2.2,x=Math.cos(a)*.52*r,y=Math.sin(a)*.52*r;const pu=4+2*Math.sin(t*3);circ(x,y,pu);c.strokeStyle='#7fe0ff';c.lineWidth=2;c.stroke();label('you are here',x,y-14,'#7fe0ff',12)}},
+nearby(r,t){c.fillStyle='rgba(190,200,255,.5)';for(const p of OORT){c.fillRect(p[0]*r-.6,p[1]*r-.6,1.2,1.2)}
+  glow(0,0,Math.max(6,r*.02),'rgba(255,240,180,1)','rgba(255,220,140,0)');
+  const S=[['Alpha Centauri',4.24,-.6,'255,240,200'],["Barnard's Star",5.96,2.2,'255,160,120'],['Wolf 359',7.9,1.1,'255,140,110'],['Lalande 21185',8.3,-2.3,'255,170,130'],['Sirius',8.6,3.5,'200,220,255']];
+  for(const [n,ly,a,col] of S){const d=ly/10*r,x=Math.cos(a)*d,y=Math.sin(a)*d;glow(x,y,Math.max(4,r*.012),`rgba(${col},1)`,`rgba(${col},0)`);if(r>80)label(n+' · '+ly+' ly',x,y+14,'rgba(238,241,255,.8)',11)}
+  if(r>80){label('Sun',0,16,'rgba(255,240,190,.9)',11);label('Oort cloud',0,-.17*r,'rgba(190,200,255,.75)',10)}},
+helio(r,t){c.save();c.beginPath();c.ellipse(.35*r,0,1.35*r,.95*r,0,0,TAU);const g=c.createRadialGradient(0,0,r*.2,.3*r,0,r*1.35);g.addColorStop(0,'rgba(120,170,255,.12)');g.addColorStop(.7,'rgba(120,170,255,.1)');g.addColorStop(1,'rgba(160,120,255,.28)');c.fillStyle=g;c.fill();c.strokeStyle='rgba(170,150,255,.5)';c.lineWidth=1.5;c.stroke();c.restore();
+  dashed(.75*r,'rgba(127,224,255,.35)');glow(0,0,Math.max(4,r*.02),'rgba(255,240,180,1)','rgba(255,220,140,0)');
+  for(const [n,x,y] of [['Voyager 1 · ~170 AU',-1.2,-.75],['Voyager 2 · ~140 AU',-.85,.8]]){circ(x*r,y*r,2.5);c.fillStyle='#fff';c.fill();if(r>70)label(n,x*r,y*r+13,'rgba(238,241,255,.85)',11)}
+  if(r>90){label('heliopause',-1.0*r+40,-.1*r,'rgba(200,180,255,.8)',11);label('termination shock',0,-.75*r-10,'rgba(127,224,255,.7)',10)}},
+solar(r,t){const P=[['Mercury',.39,'#b9b2a8',1.5],['Venus',.72,'#e8cfa0',2],['Earth',1,'#7fb4ff',2.2],['Mars',1.52,'#ff7a5a',1.8],['Jupiter',5.2,'#e0c090',3.4],['Saturn',9.58,'#e8d6a8',3],['Uranus',19.2,'#a6e3ff',2.6],['Neptune',30.07,'#6f8dff',2.6]];
+  glow(0,0,Math.max(5,r*.03),'rgba(255,240,180,1)','rgba(255,220,140,0)');c.lineWidth=1;
+  P.forEach(([n,a,col,s],i)=>{const rr=a/30.07*r;if(rr<3)return;c.strokeStyle='rgba(255,255,255,.14)';circ(0,0,rr);c.stroke();const an=t*.35/Math.pow(a,1.5)+i*1.7;const x=Math.cos(an)*rr,y=Math.sin(an)*rr;circ(x,y,s);c.fillStyle=col;c.fill();if(rr>22&&r>80)label(n,x,y-10,'rgba(238,241,255,.8)',10)});
+  if(r>120)label('planet dots enlarged · orbits to scale',0,r+16,'rgba(238,241,255,.5)',10)},
+betel(r,t){const g=c.createRadialGradient(-r*.2,-r*.2,r*.1,0,0,r);g.addColorStop(0,'#ffd59a');g.addColorStop(.6,'#ff8a3c');g.addColorStop(1,'#a8321c');c.fillStyle=g;circ(0,0,r);c.fill();
+  c.save();circ(0,0,r);c.clip();for(const [a,d,s,ph] of BLOBS){const x=Math.cos(a+t*.02)*d*r,y=Math.sin(a+t*.02)*d*r;glow(x,y,s*r,`rgba(255,230,170,${.18+.12*Math.sin(t*.6+ph)})`,'rgba(255,200,120,0)')}c.restore();
+  glow(0,0,r*1.25,'rgba(255,120,60,0)','rgba(255,120,60,0)');
+  for(const [n,a] of [["Earth's orbit",1],["Mars' orbit",1.52],["Jupiter's orbit",5.2]]){const rr=a/3.55*r;dashed(rr,'rgba(255,255,255,.7)',1.2);if(r>80)label(n,0,-rr-9,'#fff',11)}
+  circ(0,0,Math.max(1,.0013*r));c.fillStyle='#fff8d0';c.fill();if(r>80)label('Sun (to scale)',0,12,'#fff8d0',10)},
+sun(r,t){glow(0,0,r*1.35,'rgba(255,190,80,.35)','rgba(255,150,60,0)');const g=c.createRadialGradient(0,0,0,0,0,r);g.addColorStop(0,'#fff6c8');g.addColorStop(.75,'#ffc23d');g.addColorStop(1,'#ff7d1f');c.fillStyle=g;circ(0,0,r);c.fill();
+  if(r>30){c.save();circ(0,0,r);c.clip();for(const [x,y,s] of GRAN){c.fillStyle='rgba(255,140,40,.18)';circ(x*r,y*r,s*r);c.fill()}c.restore();
+    c.strokeStyle='rgba(255,120,60,.7)';c.lineWidth=Math.max(1,r*.012);for(const a of[-.6,2.1,3.9]){c.beginPath();c.arc(Math.cos(a)*r*1.02,Math.sin(a)*r*1.02,r*.07,a+Math.PI*1.1,a-Math.PI*.1);c.stroke()}}
+  const ex=r*1.25;circ(ex,0,Math.max(1,.0092*r));c.fillStyle='#7fb4ff';c.fill();if(r>60)label('Earth (to scale)',ex,14,'#7fb4ff',11)},
+jupiter(r,t){c.save();circ(0,0,r);c.clip();c.fillStyle='#d9bb92';c.fillRect(-r,-r,2*r,2*r);const B=['#c79a6b','#efdcc0','#b07b52','#e9d3b2','#c3906a','#f1e3c9','#a97650','#e6cfae','#c79a6b'];
+  B.forEach((col,i)=>{c.fillStyle=col;c.fillRect(-r,-r+i*2*r/9+Math.sin(i*1.7)*r*.03,2*r,2*r/9*.55)});c.beginPath();c.ellipse(.35*r,.33*r,.16*r,.09*r,0,0,TAU);c.fillStyle='#c4583a';c.fill();
+  const s=c.createRadialGradient(-r*.3,-r*.3,r*.2,0,0,r*1.02);s.addColorStop(0,'rgba(0,0,0,0)');s.addColorStop(1,'rgba(0,0,0,.55)');c.fillStyle=s;c.fillRect(-r,-r,2*r,2*r);c.restore();
+  const ex=r*1.3;circ(ex,0,.089*r);c.fillStyle='#7fb4ff';c.fill();if(r>60)label('Earth',ex,.089*r+12,'#7fb4ff',11)},
+earth(r,t){glow(0,0,r*1.08,'rgba(110,170,255,.0)','rgba(110,170,255,0)');const ag=c.createRadialGradient(0,0,r*.95,0,0,r*1.08);ag.addColorStop(0,'rgba(120,180,255,.5)');ag.addColorStop(1,'rgba(120,180,255,0)');c.fillStyle=ag;circ(0,0,r*1.08);c.fill();
+  c.save();circ(0,0,r);c.clip();const o=c.createRadialGradient(-r*.3,-r*.3,r*.1,0,0,r);o.addColorStop(0,'#3d8cff');o.addColorStop(1,'#0b2d7a');c.fillStyle=o;c.fillRect(-r,-r,2*r,2*r);
+  c.fillStyle='#4f9a5a';for(const L of LAND){c.beginPath();L.forEach(([x,y],i)=>i?c.lineTo(x*r,y*r):c.moveTo(x*r,y*r));c.closePath();c.fill()}
+  c.fillStyle='rgba(255,255,255,.4)';for(const [x,y,s,a] of CLOUD){c.beginPath();c.ellipse(x*r,y*r,s*r,s*r*.25,a+t*.02,0,TAU);c.fill()}
+  const sh=c.createLinearGradient(-r,0,r,0);sh.addColorStop(0,'rgba(0,0,0,0)');sh.addColorStop(.6,'rgba(0,0,0,.1)');sh.addColorStop(1,'rgba(0,0,10,.7)');c.fillStyle=sh;c.fillRect(-r,-r,2*r,2*r);c.restore()},
+everest(r,t){const y0=.45*r;const M=[[-1.5,0],[-1.1,-.28],[-.8,-.36],[-.55,-.52],[-.3,-.6],[-.12,-.78],[0,-.885],[.12,-.72],[.3,-.68],[.5,-.75],[.72,-.5],[1.0,-.38],[1.5,0]];
+  c.fillStyle='#3a4a6a';c.beginPath();M.forEach(([x,y],i)=>i?c.lineTo(x*r,y0+y*r):c.moveTo(x*r,y0+y*r));c.lineTo(1.5*r,y0+r);c.lineTo(-1.5*r,y0+r);c.fill();
+  c.fillStyle='#eef3ff';c.beginPath();c.moveTo(-.2*r,y0-.68*r);c.lineTo(-.12*r,y0-.78*r);c.lineTo(0,y0-.885*r);c.lineTo(.12*r,y0-.72*r);c.lineTo(.2*r,y0-.69*r);c.lineTo(.08*r,y0-.66*r);c.lineTo(0,y0-.7*r);c.lineTo(-.1*r,y0-.65*r);c.fill();
+  c.fillStyle='#0d2a4a';c.fillRect(-1.5*r,y0,3*r,r);c.strokeStyle='rgba(127,224,255,.6)';c.lineWidth=1;c.beginPath();c.moveTo(-1.5*r,y0);c.lineTo(1.5*r,y0);c.stroke();
+  const py=y0-1.1*r,px=(((t*.05)%3)-1.5)*r;c.fillStyle='#fff';c.beginPath();c.moveTo(px+8,py);c.lineTo(px-6,py-2);c.lineTo(px-6,py+2);c.fill();
+  if(r>60){label('Mount Everest · 8,849 m',0,y0-.885*r-14,'#fff',12);label('jet at ~11 km',px,py-11,'rgba(238,241,255,.75)',10);label('sea level',-1.0*r,y0+11,'rgba(127,224,255,.8)',10,'left')}},
+whale(r,t){c.save();c.rotate(Math.sin(t*.6)*.02);const g=c.createLinearGradient(0,-.2*r,0,.2*r);g.addColorStop(0,'#5d7fa8');g.addColorStop(1,'#a9c2dc');c.fillStyle=g;
+  c.beginPath();c.moveTo(-r,0);c.bezierCurveTo(-r,-.2*r,-.4*r,-.22*r,.2*r,-.12*r);c.bezierCurveTo(.6*r,-.06*r,.78*r,-.03*r,.86*r,0);c.lineTo(1.0*r,-.12*r);c.quadraticCurveTo(.98*r,0,1.0*r,.12*r);c.lineTo(.86*r,.02*r);c.bezierCurveTo(.7*r,.06*r,.3*r,.15*r,-.2*r,.16*r);c.bezierCurveTo(-.7*r,.17*r,-r,.12*r,-r,0);c.fill();
+  c.fillStyle='#1a2a40';circ(-.8*r,-.01*r,Math.max(1,.012*r));c.fill();c.restore();
+  const h=.113*r,hx=.15*r,hy=.42*r;c.strokeStyle='#ffd7b8';c.lineCap='round';c.lineWidth=Math.max(1.2,h*.16);c.beginPath();c.moveTo(hx,hy);c.lineTo(hx,hy-h*.55);c.moveTo(hx,hy-h*.45);c.lineTo(hx-h*.12,hy);c.moveTo(hx,hy-h*.45);c.lineTo(hx+h*.12,hy);c.stroke();circ(hx,hy-h*.72,h*.13);c.fillStyle='#ffd7b8';c.fill();
+  if(r>60){label('blue whale · up to ~30 m',0,-.3*r,'#fff',12);label('you',hx,hy+12,'#ffd7b8',11)}},
+human(r,t){c.fillStyle=c.strokeStyle='#ffd7b8';c.lineCap='round';circ(0,-.86*r,.13*r);c.fill();
+  c.beginPath();c.roundRect?c.roundRect(-.2*r,-.7*r,.4*r,.78*r,.12*r):c.rect(-.2*r,-.7*r,.4*r,.78*r);c.fill();
+  c.lineWidth=.1*r;c.beginPath();c.moveTo(-.25*r,-.6*r);c.lineTo(-.36*r,.08*r);c.moveTo(.25*r,-.6*r);c.lineTo(.36*r,.08*r);c.stroke();
+  c.lineWidth=.14*r;c.beginPath();c.moveTo(-.1*r,0);c.lineTo(-.12*r,.93*r);c.moveTo(.1*r,0);c.lineTo(.12*r,.93*r);c.stroke();
+  if(r>60)label('you · ~1.7 m',.5*r,-.6*r,'#fff',12,'left')},
+fingers(r,t){const g=.03*r,h=.42*r,L=1.8*r;
+  for(const sd of[-1,1]){c.save();c.scale(sd,1);c.beginPath();c.moveTo(L,-h);c.lineTo(g+h,-h);c.arc(g+h,0,h,-Math.PI/2,Math.PI/2,true);c.lineTo(L,h);c.closePath();
+    const s=c.createLinearGradient(0,-h,0,h);s.addColorStop(0,'#f0c4a6');s.addColorStop(.6,'#d99a7c');s.addColorStop(1,'#a8664f');c.fillStyle=s;c.fill();
+    c.save();c.clip();c.strokeStyle='rgba(120,55,40,.28)';c.lineWidth=Math.max(.6,r*.006);for(let k=1;k<16;k++){c.beginPath();c.arc(g+h*1.25,h*.1,k*h*.075,Math.PI*.55,Math.PI*1.45);c.stroke()}c.restore();
+    c.beginPath();c.ellipse(g+h*1.5,-h*.86,h*.75,h*.17,0,0,TAU);c.fillStyle='rgba(255,220,210,.75)';c.fill();c.restore()}
+  const p=.5+.5*Math.sin(t*2.4);const gl=c.createLinearGradient(-g*2,0,g*2,0);gl.addColorStop(0,'rgba(127,224,255,0)');gl.addColorStop(.5,`rgba(127,224,255,${.5+.4*p})`);gl.addColorStop(1,'rgba(127,224,255,0)');c.fillStyle=gl;c.fillRect(-g*2,-h*.8,g*4,h*1.6);
+  if(r>60)label('touching… or are they?',0,-h-22,'#7fe0ff',13)},
+ridges(r,t){const g=.025*r,A=.16*r,P=.42*r;for(const sd of[-1,1]){const ph=sd>0?P/2:0;c.beginPath();c.moveTo(sd*1.2*r,-1.2*r);for(let y=-1.2*r;y<=1.2*r;y+=r/50){const e=g+A*(.5-.5*Math.cos(TAU*(y+ph)/P));c.lineTo(sd*e,y)}c.lineTo(sd*1.2*r,1.2*r);c.closePath();
+    const s=c.createLinearGradient(sd*0,0,sd*1.2*r,0);s.addColorStop(0,'#f2b9a0');s.addColorStop(.4,'#d98f78');s.addColorStop(1,'#9c5a48');c.fillStyle=s;c.fill();
+    c.fillStyle='rgba(110,40,30,.55)';for(let k=-4;k<=4;k++){const y=k*P-ph;circ(sd*(g+.06*r),y,Math.max(1,.018*r));c.fill()}}
+  if(r>70){label('ridges · ~0.5 mm apart',0,-.95*r+10,'#fff',12);label('sweat pores',.45*r,.62*r,'rgba(255,220,210,.85)',11)}},
+cells(r,t){const g=.03*r,w=.085*r;for(const sd of[-1,1])for(let k=0;k<13;k++){const x0=g+k*w,L=.24*r,off=(k%2)*L/2+(sd>0?L/3:0);for(let y=-1.3*r-off;y<1.3*r;y+=L){
+    const sh=k<5?`rgba(${232-k*6},${190-k*8},${170-k*8},.95)`:`rgba(${205-k*4},${150-k*4},${140-k*3},.95)`;c.fillStyle=sh;c.beginPath();const x=sd>0?x0:-x0-w*.9;c.roundRect?c.roundRect(x,y+L*.04,w*.9,L*.92,w*.35):c.rect(x,y,w*.9,L*.92);c.fill();c.strokeStyle='rgba(120,60,50,.35)';c.lineWidth=1;c.stroke()}}
+  if(r>70)label('flattened dead skin cells · ~30–40 µm',0,-.9*r,'#fff',12)},
+bacteria(r,t){const g=.12*r;for(const sd of[-1,1]){c.fillStyle='rgba(225,160,140,.55)';c.fillRect(sd>0?g:-1.2*r,-1.2*r,1.2*r-g,2.4*r)}
+  for(const b of BACT){c.save();c.translate((b.x+Math.sin(t*.4+b.ph)*.01)*r,(b.y+Math.cos(t*.3+b.ph)*.01)*r);c.rotate(b.a+Math.sin(t*.5+b.ph)*.05);
+    if(b.rod){const L=b.l*r,W=L*.32;c.beginPath();c.roundRect?c.roundRect(-L/2,-W/2,L,W,W/2):c.rect(-L/2,-W/2,L,W);const s=c.createLinearGradient(0,-W/2,0,W/2);s.addColorStop(0,'#b8f5c8');s.addColorStop(1,'#3e9e6a');c.fillStyle=s;c.fill();
+      c.strokeStyle='rgba(180,255,210,.4)';c.lineWidth=1;c.beginPath();c.moveTo(L/2,0);for(let i=1;i<10;i++)c.lineTo(L/2+i*L*.06,Math.sin(i+t*4+b.ph)*W*.3);c.stroke()}
+    else{const q=b.l*r*.18;for(const [x,y] of [[0,0],[1.8,0],[.9,1.5],[-.9,1.5],[.9,-1.5]]){circ(x*q,y*q,q);const s=c.createRadialGradient(x*q-q*.3,y*q-q*.3,0,x*q,y*q,q);s.addColorStop(0,'#ffe9a8');s.addColorStop(1,'#c08a2a');c.fillStyle=s;c.fill()}}
+    c.restore()}
+  if(r>70)label('bacteria on your skin · ~1–2 µm',0,-.9*r,'#fff',12)},
+virus(r,t){c.save();c.rotate(t*.1);const b=.68*r;c.strokeStyle='#ff9db5';c.lineWidth=Math.max(1,r*.03);for(let i=0;i<26;i++){const a=i/26*TAU;c.beginPath();c.moveTo(Math.cos(a)*b,Math.sin(a)*b);c.lineTo(Math.cos(a)*r*.9,Math.sin(a)*r*.9);c.stroke();circ(Math.cos(a)*r*.92,Math.sin(a)*r*.92,r*.07);c.fillStyle='#ff6f91';c.fill()}
+  const s=c.createRadialGradient(-b*.3,-b*.3,b*.1,0,0,b);s.addColorStop(0,'#d8a8ff');s.addColorStop(1,'#6a3aa8');c.fillStyle=s;circ(0,0,b);c.fill();c.restore();
+  if(r>60)label('a virus · ~100 nm',0,r+16,'#fff',12)},
+molecules(r,t){c.lineWidth=Math.max(1,r*.012);c.strokeStyle='rgba(200,205,225,.6)';c.beginPath();for(const [a,b] of MOL.bonds){c.moveTo(a.x*r,a.y*r);c.lineTo(b.x*r,b.y*r)}c.stroke();
+  for(const a of MOL.atoms){const x=a.x*r+Math.sin(t*3+a.y*40)*r*.004,y=a.y*r,rr=a.r*r;if(rr<.8){c.fillStyle=a.c;c.fillRect(x-1,y-1,2,2);continue}const s=c.createRadialGradient(x-rr*.35,y-rr*.35,rr*.1,x,y,rr);s.addColorStop(0,'#fff');s.addColorStop(.35,a.c);s.addColorStop(1,'rgba(0,0,0,.6)');c.fillStyle=s;circ(x,y,rr);c.fill()}
+  if(r>70)label('keratin & skin-oil molecules',0,-.9*r,'#fff',12)},
+pair(r,t){const cx=.3*r,R0=.29*r;for(const sd of[-1,1]){const x=sd*cx;const sq=sd*(1+.02*Math.sin(t*2));
+    glow(x,0,R0*1.08,'rgba(140,170,255,.55)','rgba(120,150,255,0)');c.fillStyle='rgba(210,225,255,.75)';
+    for(const [a,d,w] of CLOUDPTS){const an=a+t*w*12;const px=x+Math.cos(an)*d*R0,py=Math.sin(an)*d*R0;c.fillRect(px-.7,py-.7,1.4,1.4)}
+    circ(x,0,1);c.fillStyle='#fff';c.fill();}
+  const p=.5+.5*Math.sin(t*3);const gl=c.createLinearGradient(-.08*r,0,.08*r,0);gl.addColorStop(0,'rgba(255,122,156,0)');gl.addColorStop(.5,`rgba(255,122,156,${.35+.45*p})`);gl.addColorStop(1,'rgba(255,122,156,0)');c.fillStyle=gl;c.fillRect(-.08*r,-.32*r,.16*r,.64*r);
+  c.strokeStyle=`rgba(255,160,185,${.5+.4*p})`;c.lineWidth=Math.max(1.5,r*.008);for(const sd of[-1,1])for(const yy of[-.18,0,.18]){const x0=sd*.03*r,x1=sd*(.13+.03*p)*r,y=yy*r;c.beginPath();c.moveTo(x0,y);c.lineTo(x1,y);c.lineTo(x1-sd*.03*r,y-.025*r);c.moveTo(x1,y);c.lineTo(x1-sd*.03*r,y+.025*r);c.stroke()}
+  if(r>60)label('electron clouds push back',0,-.42*r,'#ff9db5',13);if(r>150){label('atom of finger 1',-cx,.38*r,'rgba(238,241,255,.8)',11);label('atom of finger 2',cx,.38*r,'rgba(238,241,255,.8)',11)}},
+atom(r,t){glow(0,0,r,'rgba(150,175,255,.5)','rgba(120,150,255,0)');c.fillStyle='rgba(215,228,255,.8)';for(const [a,d,w] of CLOUDPTS){const an=a+t*w*10,px=Math.cos(an)*d*r,py=Math.sin(an)*d*r;const s=r>200?1.8:1.3;c.fillRect(px-s/2,py-s/2,s,s)}
+  circ(0,0,1);c.fillStyle='#fff';c.fill();if(r>110){dashed(9,'rgba(255,122,156,.8)');label('nucleus in here — too small to see',0,24,'#ff9db5',11)}},
+nucleus(r,t){glow(0,0,r*1.15,'rgba(255,150,170,.25)','rgba(255,150,170,0)');for(const [i,n] of NUC.entries()){const x=(n.x+Math.sin(t*3+i)*.015)*r*1.25,y=(n.y+Math.cos(t*2.6+i*2)*.015)*r*1.25,rr=.3*r;
+  const s=c.createRadialGradient(x-rr*.35,y-rr*.35,rr*.1,x,y,rr);if(n.pr){s.addColorStop(0,'#ffb3b3');s.addColorStop(.5,'#ff5a6a');s.addColorStop(1,'#7a1426')}else{s.addColorStop(0,'#e6eef8');s.addColorStop(.5,'#8fa5bc');s.addColorStop(1,'#2c3d52')}c.fillStyle=s;circ(x,y,rr);c.fill()}
+  if(r>60){label('protons',-r*.9,-r*.95,'#ff7a8a',12);label('neutrons',r*.9,-r*.95,'#b8c8da',12)}},
+proton(r,t){glow(0,0,r,'rgba(255,140,170,.45)','rgba(255,120,160,0)');for(const [x,y,ph,sp] of SEA){const a=Math.max(0,Math.sin(t*sp+ph));if(a<.05)continue;c.fillStyle=`rgba(255,255,255,${a*.6})`;c.fillRect(x*r-1,y*r-1,2,2)}
+  const Q=[0,1,2].map(i=>[Math.cos(t*.7+i*2.094)*.42*r+Math.sin(t*1.3+i)*.08*r,Math.sin(t*.7+i*2.094)*.42*r+Math.cos(t*1.1+i)*.08*r]);
+  c.lineWidth=Math.max(1.2,r*.012);c.strokeStyle='rgba(255,230,150,.8)';for(let i=0;i<3;i++){const [a,b]=[Q[i],Q[(i+1)%3]];c.beginPath();for(let k=0;k<=30;k++){const f=k/30,x=a[0]+(b[0]-a[0])*f,y=a[1]+(b[1]-a[1])*f,dx=b[1]-a[1],dy=a[0]-b[0],m=Math.hypot(dx,dy)||1,w=Math.sin(f*TAU*4+t*8)*r*.025;k?c.lineTo(x+dx/m*w,y+dy/m*w):c.moveTo(x,y)}c.stroke()}
+  ['#ff4d6d','#4dff88','#4da6ff'].forEach((col,i)=>{glow(Q[i][0],Q[i][1],r*.12,col,'rgba(0,0,0,0)');circ(Q[i][0],Q[i][1],Math.max(2,r*.035));c.fillStyle='#fff';c.fill();if(r>60)label(i<2?'up quark':'down quark',Q[i][0],Q[i][1]-r*.13,'#fff',11)});
+  if(r>60)label('gluons',0,0,'rgba(255,230,150,.85)',11)},
+quark(r,t){dashed(r,'rgba(255,255,255,.5)');glow(0,0,16,'rgba(255,255,255,1)','rgba(180,200,255,0)');if(r>40){label('quark: no size ever measured',0,-r-14,'#fff',12);label('upper limit',0,r+14,'rgba(238,241,255,.7)',11)}},
+lhc(r,t){dashed(r,'rgba(127,224,255,.6)',1.5);if(r>40)label('smallest scale ever probed by experiment',0,-r-14,'#7fe0ff',12)},
+desert(r,t){if(r>30&&r<2000)label('·   ·   ·   no known structure   ·   ·   ·',0,0,'rgba(238,241,255,.55)',13)},
+planck(r,t){c.save();c.globalCompositeOperation='lighter';for(const [x,y,s,ph,sp] of FOAM){const a=Math.max(0,Math.sin(t*sp+ph));if(a<.03)continue;const px=(x+Math.sin(t*.7+ph)*.05)*r,py=(y+Math.cos(t*.6+ph)*.05)*r;
+    c.strokeStyle=`rgba(${ph>3?'197,139,255':'127,224,255'},${a*.55})`;c.lineWidth=1.2;c.beginPath();for(let k=0;k<=24;k++){const an=k/24*TAU,rr=s*r*(1+.25*Math.sin(an*3+t*2+ph));k?c.lineTo(px+Math.cos(an)*rr,py+Math.sin(an)*rr):c.moveTo(px+rr,py)}c.stroke()}c.restore();
+  dashed(r,'rgba(255,255,255,.6)',1.2);if(r>40)label('Planck length',0,-r-14,'#fff',13)}
+};
+
+// ---------- the catalogue ----------
+const F=(a,b)=>[a,b];
+const O=[
+{id:'universe',name:'Observable universe',size:8.8e26,note:'across',chip:'Universe',fact:'Everything whose light has had time to reach us since the Big Bang — about 93 billion light-years across, even though the universe is 13.8 billion years old, because space has been expanding the whole time. Every observer sits at the centre of their own observable universe.'},
+{id:'laniakea',name:'Laniakea Supercluster',size:4.9e24,note:'across',fact:'Our home supercluster: roughly 100,000 galaxies whose motions all flow toward a common region called the Great Attractor. The name is Hawaiian for "immeasurable heaven."'},
+{id:'localgroup',name:'Local Group',size:9.5e22,note:'across',fact:'A gang of 80-plus galaxies held together by gravity. The Milky Way and Andromeda are the two giants, 2.5 million light-years apart and drifting toward each other. Galaxies here are drawn to true scale — mostly empty space between them.'},
+{id:'milkyway',name:'Milky Way',size:9.5e20,note:'across',chip:'Milky Way',fact:'A barred spiral of somewhere around 100–400 billion stars. Our Sun sits about 26,000 light-years from the centre and takes roughly 230 million years to orbit once.'},
+{id:'nearby',name:'Our stellar neighbourhood',size:1.9e17,note:'across',fact:'The nearest star system, Alpha Centauri, is 4.24 light-years away. Light from it left more than four years ago. The faint shell around the Sun is the Oort cloud, a reservoir of icy comet nuclei.'},
+{id:'helio',name:'Heliosphere',size:3.6e13,note:'across (to the nose)',fact:"The bubble the solar wind blows into interstellar space. Voyager 1 crossed its edge in 2012 and is now humanity's most distant object, about 170 times farther from the Sun than Earth."},
+{id:'solar',name:'Solar System',size:9e12,note:"across Neptune's orbit",chip:'Solar System',fact:"Sunlight takes about 4 hours to reach Neptune and 8 minutes to reach Earth. Orbits are drawn to scale — notice how crowded the inner planets are compared with the outer ones."},
+{id:'betel',name:'Betelgeuse',size:1.06e12,note:'across',fin:F(-.8,-.45),fact:"A red supergiant in Orion, very roughly 700–1,000 times the Sun's radius. Dropped where the Sun is, its surface would swallow Mercury, Venus, Earth and Mars."},
+{id:'sun',name:'The Sun',size:1.39e9,note:'across',chip:'Sun',fout:F(.15,.5),fact:'1.39 million km wide — about 109 Earths side by side, and big enough to hold roughly 1.3 million Earths inside. It contains 99.8% of the Solar System\'s mass.'},
+{id:'jupiter',name:'Jupiter',size:1.43e8,note:'across',fin:F(-.75,-.45),fout:F(.15,.5),fact:'The biggest planet: 11 Earths across. Its Great Red Spot is a storm wider than Earth that has been raging for at least 190 years.'},
+{id:'earth',name:'Earth',size:1.2742e7,note:'across',chip:'Earth',fin:F(-.75,-.45),fact:"12,742 km wide. If Earth were shrunk to the size of a billiard ball, it would be smoother than one — Everest and the deepest trenches would be tiny bumps."},
+{id:'everest',name:'Mount Everest',size:2e4,note:'scene width',fact:'8,849 m above sea level — the highest point on Earth, yet only about 0.07% of Earth\'s radius. Jets cruise only a couple of kilometres above its summit.'},
+{id:'whale',name:'Blue whale',size:30,note:'long',fact:'Up to about 30 m long — the largest animal known to have ever lived, bigger than any dinosaur. You are drawn beside it, to scale.'},
+{id:'human',name:'You',size:1.7,note:'tall',chip:'You',fin:F(-.9,-.5),fact:"In powers of ten you're not in the middle — the universe is about 10²⁷ m and the Planck length is about 10⁻³⁵ m, so the midpoint is near 0.1 mm, the width of a hair. Zoom in to keep going."},
+{id:'fingers',name:'Two fingertips',size:0.04,note:'scene width',chip:'Fingers',fact:'Press your fingertips together. It feels like solid contact. Start the journey to see what really happens in the gap.',
+ j:'Press two fingertips together. It feels like solid contact. Let\'s zoom into the exact point where they meet.'},
+{id:'ridges',name:'Fingerprint ridges',size:2e-3,note:'scene width',lens:1,fout:F(.15,.5),fact:'Friction ridges sit about half a millimetre apart. When fingers press together only the ridge tops meet — the valleys never get close.',
+ j:'Fingerprint ridges, about half a millimetre apart. Only the ridge tops press against each other. The valleys between them never meet at all.'},
+{id:'cells',name:'Skin cells',size:3e-4,note:'scene width',lens:1,fin:F(-.8,-.45),fact:'The outer skin is a stack of flat, dead cells, each roughly 30–40 µm across. Around a tenth of a millimetre is the midpoint (in powers of ten) between the universe and the Planck length.',
+ j:'The outer skin is stacked layers of flat, dead cells, each 30–40 µm across. Fun fact: we\'re now near the midpoint, in powers of ten, between the whole universe and the Planck length.'},
+{id:'bacteria',name:'Skin bacteria',size:1.2e-5,note:'scene width',lens:1,fact:'Your skin hosts huge, mostly harmless colonies of bacteria, each a micron or two long — rods and clusters of spheres.',
+ j:'Your skin is home to vast colonies of bacteria, each just a micron or two long. They live right in the "gap" too.'},
+{id:'virus',name:'Virus',size:1.2e-7,note:'across',fact:'About 100 nm — smaller than the wavelength of visible light (400–700 nm), which is why ordinary light microscopes can\'t resolve them.',
+ j:'A virus, about 100 nm across. That\'s smaller than a wavelength of visible light, so no ordinary microscope can see one.'},
+{id:'molecules',name:'Molecules',size:4e-9,note:'scene width',lens:1,fout:F(-.05,.25),fact:'Long keratin proteins and skin oils. Atoms within a molecule are bonded only 0.1–0.15 nm apart.',
+ j:'Keratin proteins and skin oils. Atoms here sit 0.1–0.15 nm apart. The two surfaces still don\'t merge — as they approach, their outermost atoms start to push back.'},
+{id:'pair',name:'Where "touch" happens',size:8e-10,note:'scene width',fin:F(-.55,-.32),fout:F(.1,.37),tg:0,fact:'Two surface atoms, one from each finger. Their electron clouds repel electrically, and the Pauli exclusion principle forbids their electrons from crowding into the same states. They stop a few tenths of a nanometre apart.',
+ j:'This is as close as your fingers ever get. The outer electron clouds repel each other, and the Pauli exclusion principle stops their electrons from crowding into the same states, so the atoms halt a few tenths of a nanometre apart. That push IS the feeling of touch — so in physics, "touching" just means this repulsion.',hold:11},
+{id:'atom',name:'Carbon atom',size:3.4e-10,note:'across',chip:'Atom',fin:F(-.22,-.1),tg:0,fact:'A fuzzy cloud showing where electrons are likely to be. The nucleus is tens of thousands of times smaller — like a pea in the middle of a stadium. By volume, an atom is almost entirely empty.',
+ j:'One atom: a fuzzy cloud of where its electrons are likely to be found. The nucleus is tens of thousands of times smaller — a pea in the middle of a stadium. Keep zooming through the emptiness.'},
+{id:'nucleus',name:'Carbon nucleus',size:5.5e-15,note:'across',fout:F(-.05,.25),fact:'Six protons and six neutrons packed about 5 femtometres wide, holding over 99.9% of the atom\'s mass. The strong force keeps the positively charged protons from flying apart.',
+ j:'The nucleus: six protons and six neutrons, about 5 femtometres wide, holding more than 99.9% of the atom\'s mass.'},
+{id:'proton',name:'Proton',size:1.7e-15,note:'across',chip:'Proton',fin:F(-.55,-.32),fact:'Three quarks (two up, one down) bound by gluons in a seething sea of short-lived particles. The quarks\' own masses add up to only about 1% of the proton\'s mass — the rest is the energy of the binding (E = mc²).',
+ j:'A proton: two up quarks and one down quark, bound by gluons. The quarks themselves supply only about 1% of the proton\'s mass — the rest is binding energy.'},
+{id:'quark',name:'Quark',size:2e-18,note:'upper limit',fout:F(.1,.5),fact:'No experiment has ever measured a size for a quark. All we know is it\'s smaller than about 10⁻¹⁸ m — it may be a true point.',
+ j:'A quark. No size has ever been measured — it\'s smaller than about 10⁻¹⁸ m and may be a perfect point.'},
+{id:'lhc',name:'Edge of experiment',size:1e-19,note:'',fact:'Roughly the smallest distance probed by particle colliders like the Large Hadron Collider. Below here, nothing has been directly tested.',
+ j:'Around here is the smallest distance any experiment has probed, at the Large Hadron Collider. Everything smaller is untested.'},
+{id:'desert',name:'The desert',size:1e-27,note:'',fact:'About sixteen powers of ten with no known structure. Physics can\'t yet say what, if anything, lives here.',
+ j:'About sixteen powers of ten of complete mystery. No known structure, no experiment, no map.'},
+{id:'planck',name:'Planck length',size:1.6e-35,note:'',chip:'Planck',fact:'About 1.6 × 10⁻³⁵ m. Many physicists expect space itself to stop behaving smoothly around here — a churning "quantum foam" (theory, not yet observed). Smaller distances may have no meaning at all.',
+ j:'The Planck length, 1.6 × 10⁻³⁵ m. Many physicists expect space itself to turn into a churning "quantum foam" here (still theory). Below this, "distance" may stop meaning anything. Your fingers are about 10³³ times bigger than this.',hold:14}
+];
+O.forEach(o=>{o.ls=Math.log10(o.size);o.fin=o.fin||F(-1.7,-1.1);o.fout=o.fout||F(.35,1.0)});
+const JOUR=['fingers','ridges','cells','bacteria','virus','molecules','pair','atom','nucleus','proton','quark','lhc','desert','planck'].map(id=>O.find(o=>o.id===id));
+const ZMAX=27.3,ZMIN=-35.2;
+const zFor=o=>o.ls+(o.tg??0.3);
+let z=zFor(O.find(o=>o.id==='human')),tz=null,W=0,H=0,M=0,dpr=1;
+
+// ---------- UI ----------
+const chips=$('chips');
+chips.innerHTML='<button class="go" id="jgo">▶ Do fingers ever touch?</button>'+O.filter(o=>o.chip).map(o=>`<button data-id="${o.id}">${o.chip}</button>`).join('');
+const track=$('track'),thumb=$('thumb');
+track.innerHTML+=O.filter(o=>o.chip).map(o=>`<i class="tick" style="top:${((ZMAX-zFor(o))/(ZMAX-ZMIN)*100).toFixed(2)}%"></i>`).join('');
+const J={on:false,i:0,auto:true,hold:0};
+let shown=null;
+function showCard(o,journey){if(shown===o&&!journey)return;shown=o;$('nm').textContent=o.name;
+  $('sz').innerHTML=`<b>${fmt(o.size)}</b>${o.note?' '+o.note:''} · ${vsYou(o.size)}`;$('fx').textContent=journey?o.j:o.fact}
+function jUI(){$('jctl').hidden=!J.on;$('bar').hidden=!J.on;if(J.on)$('hint').hidden=true;$('tag').textContent=J.on?'Journey: do fingers ever touch?':'Zoom anywhere';$('step').textContent=J.on?`${J.i+1} / ${JOUR.length}`:'';$('jplay').textContent=J.auto?'Pause':'Play';$('jprev').disabled=J.i===0;$('jnext').disabled=J.i===JOUR.length-1}
+function jGo(i){J.on=true;J.i=clamp(i,0,JOUR.length-1);J.hold=0;tz=zFor(JOUR[J.i]);showCard(JOUR[J.i],true);jUI()}
+function jStop(){J.on=false;shown=null;jUI()}
+function setZ(v){z=clamp(v,ZMIN,ZMAX);tz=null}
+function user(){$('hint').hidden=true;if(J.on&&J.auto){J.auto=false;jUI()}}
+chips.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;if(b.id==='jgo'){J.auto=true;jGo(0);return}const o=O.find(x=>x.id===b.dataset.id);if(o){jStop();tz=zFor(o)}});
+$('jprev').onclick=()=>jGo(J.i-1);$('jnext').onclick=()=>jGo(J.i+1);$('jexit').onclick=jStop;
+$('jplay').onclick=()=>{J.auto=!J.auto;if(J.auto&&J.i===JOUR.length-1)jGo(0);jUI()};
+
+// gestures
+const P=new Map();let pinch0=null;
+cv.addEventListener('pointerdown',e=>{cv.setPointerCapture(e.pointerId);P.set(e.pointerId,[e.clientX,e.clientY]);pinch0=null;user()});
+cv.addEventListener('pointermove',e=>{if(!P.has(e.pointerId))return;const prev=P.get(e.pointerId);P.set(e.pointerId,[e.clientX,e.clientY]);
+  if(P.size>=2){const [a,b]=[...P.values()];const d=Math.hypot(a[0]-b[0],a[1]-b[1]);if(pinch0)setZ(z-Math.log10(d/pinch0));pinch0=d}
+  else setZ(z+(e.clientY-prev[1])*0.012)});
+const up=e=>{P.delete(e.pointerId);pinch0=null};cv.addEventListener('pointerup',up);cv.addEventListener('pointercancel',up);
+addEventListener('wheel',e=>{if(e.target.closest&&e.target.closest('#card,#chips'))return;e.preventDefault();user();setZ((tz??z)+e.deltaY*0.0025)},{passive:false});
+addEventListener('keydown',e=>{if(e.key==='ArrowUp'||e.key==='+'||e.key==='='){user();setZ(z-.25)}if(e.key==='ArrowDown'||e.key==='-'){user();setZ(z+.25)}});
+let railDrag=false;const railSet=e=>{const b=track.getBoundingClientRect();setZ(ZMAX-clamp((e.clientY-b.top)/b.height,0,1)*(ZMAX-ZMIN))};
+track.addEventListener('pointerdown',e=>{railDrag=true;track.setPointerCapture(e.pointerId);user();railSet(e)});
+track.addEventListener('pointermove',e=>{if(railDrag)railSet(e)});track.addEventListener('pointerup',()=>railDrag=false);
+
+// ---------- render ----------
+const BG=[[27.3,[4,5,13]],[9,[4,5,13]],[3,[5,16,24]],[-1,[6,18,26]],[-6,[12,10,30]],[-12,[18,8,26]],[-18,[4,4,10]],[-36,[0,0,0]]];
+function bgAt(z){for(let i=0;i<BG.length-1;i++){const [z0,a]=BG[i],[z1,b]=BG[i+1];if(z<=z0&&z>=z1){const f=(z0-z)/(z0-z1);return a.map((v,k)=>Math.round(v+(b[k]-v)*f))}}return[0,0,0]}
+function fade(o,s){const [a,b]=o.fin,[p,q]=o.fout;if(s<a||s>q)return 0;let f=1;if(s<b)f=(s-a)/(b-a);if(s>p)f=Math.min(f,1-(s-p)/(q-p));return clamp(f,0,1)}
+function resize(){dpr=Math.min(devicePixelRatio||1,2);W=innerWidth;H=innerHeight;M=Math.min(W,H);cv.width=W*dpr;cv.height=H*dpr}
+addEventListener('resize',resize);resize();
+let last=performance.now();
+function frame(now){const dt=Math.min(.05,(now-last)/1000),t=now/1000;last=now;
+  if(tz!==null){const dz=tz-z,rate=clamp(Math.abs(dz)*2.4,.35,16);if(Math.abs(dz)<1e-3){z=tz;tz=null}else z+=Math.sign(dz)*Math.min(Math.abs(dz),rate*dt)}
+  if(J.on&&J.auto&&tz===null){J.hold+=dt;const need=JOUR[J.i].hold||7.5;$('bari').style.width=Math.min(100,J.hold/need*100)+'%';if(J.hold>=need){if(J.i<JOUR.length-1)jGo(J.i+1);else{J.auto=false;jUI()}}}
+  else if(J.on)$('bari').style.width=(tz===null&&!J.auto?100:0)+'%';
+  c.setTransform(dpr,0,0,dpr,0,0);const bg=bgAt(z);c.fillStyle=`rgb(${bg})`;c.fillRect(0,0,W,H);
+  let cx=W/2,cy=H/2;if(W<900){const top=Math.min(H*.7,$('dock').getBoundingClientRect().top),av=Math.max(140,top-100);cy=96+av/2;M=Math.max(150,Math.min(W-70,av))}else{M=Math.min(W,H)*.9}
+  const sa=clamp((z-6)/3,0,1);if(sa>0){for(const [x,y,s,ph] of STARS){c.fillStyle=`rgba(220,228,255,${sa*(.35+.35*Math.sin(t*1.5+ph))})`;c.fillRect(x*W,y*H,s,s)}}
+  // decade rings
+  c.lineWidth=1;for(let k=Math.floor(z-2.2);k<=Math.ceil(z+1);k++){const Rr=M/2*10**(k-z);let a=clamp((Rr-14)/40,0,1)*clamp(1-(Rr-Math.max(W,H)*.55)/(Math.max(W,H)*.45),0,1);if(a<=0)continue;
+    c.strokeStyle=`rgba(255,255,255,${.09*a})`;circ(cx,cy,Rr);c.stroke();if(Rr>40){c.globalAlpha=a*.55;label('10'+sup(k)+' m',cx,cy-Rr-7,'rgba(238,241,255,.8)',10);c.globalAlpha=1}}
+  // objects
+  let best=null,bd=9;
+  for(const o of O){const s=o.ls-z;const a=fade(o,s);if(a<=0)continue;const r=M/2*10**s;
+    c.save();c.translate(cx,cy);c.globalAlpha=a;
+    if(o.lens){circ(0,0,r);c.save();c.clip();D[o.id](r,t);c.restore();c.strokeStyle='rgba(127,224,255,.35)';c.lineWidth=1.2;circ(0,0,r);c.stroke()}else D[o.id](r,t);
+    c.restore();
+    if(s<-.75&&s>-1.75&&r<M*.2){c.globalAlpha=a*.8;label('↓ '+o.name,cx,cy+r+14,'rgba(238,241,255,.8)',11);c.globalAlpha=1}
+    const d=Math.abs(s+.3);if(s>-.95&&s<.55&&d<bd){bd=d;best=o}}
+  if(!J.on&&best)showCard(best,false);
+  $('pow').innerHTML='10'+sup(Math.round(z))+' <small>m</small>';$('sw').textContent='Screen ≈ '+fmt(10**z*(W/M));
+  thumb.style.top=((ZMAX-z)/(ZMAX-ZMIN)*100)+'%';
+  requestAnimationFrame(frame)}
+showCard(O.find(o=>o.id==='human'),false);jUI();requestAnimationFrame(frame);
+}
+</script>
+</body>
+</html>
