@@ -186,5 +186,9 @@ MG.CREDITS = [
  {title:'Jupiter and its shrunken Great Red Spot',credit:'NASA, ESA, and A. Simon (GSFC)',license:'Public domain',source_url:'https://commons.wikimedia.org/wiki/File:Jupiter_and_its_shrunken_Great_Red_Spot.jpg'},
  {title:'Earth (DSCOVR EPIC)',credit:'NASA EPIC Team',license:'Public domain',source_url:'https://epic.gsfc.nasa.gov/'},
  {title:'Mars (Viking global colour view)',credit:'NASA/JPL/USGS',license:'Public domain',source_url:'https://images.nasa.gov/details/PIA00407'},
- {title:'Full Moon',credit:'Gregory H. Revera',license:'CC BY-SA 3.0',source_url:'https://commons.wikimedia.org/wiki/File:FullMoon2010.jpg'}
+ {title:'Full Moon',credit:'Gregory H. Revera',license:'CC BY-SA 3.0',source_url:'https://commons.wikimedia.org/wiki/File:FullMoon2010.jpg'},
+ {title:'3D Earth: Blue Marble Next Generation, Black Marble city lights, VIIRS clouds (1 June 2025)',credit:'NASA Earth Observatory / NASA GIBS',license:'Public domain',source_url:'https://gibs.earthdata.nasa.gov/'},
+ {title:'3D Moon: LRO Wide Angle Camera global mosaic',credit:'NASA/GSFC/Arizona State University, via Moon Trek',license:'Public domain',source_url:'https://trek.nasa.gov/moon/'},
+ {title:'3D Mars: Viking MDIM 2.1 colour mosaic',credit:'NASA/JPL/USGS, via Mars Trek',license:'Public domain',source_url:'https://trek.nasa.gov/mars/'},
+ {title:'3D Jupiter: Cassini cylindrical map',credit:'NASA/JPL/Space Science Institute',license:'Public domain',source_url:'https://images.nasa.gov/details/PIA07782'}
 ];

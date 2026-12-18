@@ -4,6 +4,7 @@ Zoom from the whole observable universe (~10²⁷ m) down to the Planck length (
 Made to make *differences in size* easy to feel, explained simply enough for a five-year-old.
 
 ## What's in it
+- **Cinematic GPU rendering**: real 3D spinning planets built from NASA global maps (Earth with city lights at night and real clouds), a boiling Sun with corona, a shader star sky with the Milky Way, bloom, warp blur when zooming fast, film grain and documentary-style titles.
 - **Real photos** where they exist: Hubble Ultra Deep Field, the Milky Way, Andromeda, the Sun (SDO), Earth (DSCOVR), Moon, Mars, Jupiter, Saturn. Credits are in the ⓘ panel.
 - **Drawn in code** where no camera can go (or no free photo was available): cosmic web, Betelgeuse, atoms, molecules, DNA, cells, bacteria, virus, nucleus, proton, quark, quantum foam.
 - **Things stand side by side or nest inside each other**, always to true scale: the Sun next to the planets, a whale next to you, the nucleus hidden inside the atom.

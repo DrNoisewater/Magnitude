@@ -3,7 +3,20 @@
 html,body{margin:0;height:100%;background:#03030a;color:var(--ink);font:16px/1.45 Nunito,system-ui,sans-serif;overflow:hidden;-webkit-tap-highlight-color:transparent}
 button,select{font:inherit;color:inherit;cursor:pointer}
 button:focus-visible,select:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
-#cv{position:fixed;inset:0;width:100%;height:100%;touch-action:none;display:block;cursor:grab}
+#cv,#fx,#ov{position:fixed;inset:0;width:100%;height:100%;display:block}
+#cv{touch-action:none;cursor:grab}
+#fx,#ov{pointer-events:none}
+body.gl #cv{opacity:0}
+.lb{position:fixed;left:0;right:0;height:0;background:#000;pointer-events:none;transition:height .9s cubic-bezier(.6,0,.2,1);z-index:0}
+.lb.top{top:0}.lb.bot{bottom:0}
+@media(min-width:900px){body.tour .lb{height:6.5vh}}
+#title{position:fixed;top:6vh;transform:translateX(-50%);text-align:center;pointer-events:none;opacity:0;white-space:nowrap}
+#title .t1{font-size:clamp(34px,5vw,68px);font-weight:300;letter-spacing:.32em;text-transform:uppercase;margin-right:-.32em;
+  background:linear-gradient(180deg,#fff,#c9d6ff);-webkit-background-clip:text;background-clip:text;color:transparent;text-shadow:0 0 40px rgba(140,170,255,.25)}
+#title .t2{font-size:clamp(13px,1.2vw,16px);font-weight:700;letter-spacing:.22em;color:var(--sun);margin-top:6px}
+#title.go{animation:title 4.6s ease both}
+@keyframes title{0%{opacity:0;letter-spacing:.2em;filter:blur(8px)}16%{opacity:1;filter:blur(0)}78%{opacity:1}100%{opacity:0}}
+@media(max-width:899px){#title{top:auto;bottom:62vh;display:none}body.tour #title{display:block}#title .t1{font-size:28px}}
 
 #top{position:fixed;left:0;top:0;padding:calc(env(safe-area-inset-top) + 12px) 40px 22px calc(env(safe-area-inset-left) + 16px);pointer-events:none;text-shadow:0 1px 10px #000;background:radial-gradient(120% 120% at 0 0,rgba(3,4,12,.72),rgba(3,4,12,.45) 55%,rgba(3,4,12,0) 80%);border-bottom-right-radius:40px}
 #top h1{margin:0;font-size:13px;font-weight:800;letter-spacing:.14em;text-transform:uppercase;color:var(--dim)}

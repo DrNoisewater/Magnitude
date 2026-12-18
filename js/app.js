@@ -2,7 +2,8 @@
 (function(){
 const MG=window.MG,{clamp,TAU}=MG.util,D=MG.draw,ART=MG.art;
 const $=id=>document.getElementById(id);
-const cv=$('cv'),c=cv.getContext('2d');
+const cv=$('cv'),c=cv.getContext('2d'),ovc=$('ov'),ov=ovc.getContext('2d');MG.ov=ov;MG.mainCtx=c;
+const GL=!!MG.fx;if(GL)document.body.classList.add('gl');let vz=0,zPrev=0,titled=null,steadyAt=0,steadyObj=null;
 const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
 
 // ---------- numbers in plain words ----------
@@ -55,7 +56,7 @@ const want=[...new Set(MG.OBJECTS.map(o=>o.img).filter(Boolean).concat(['androme
 for(const id of want){const im=new Image();im.decoding='async';im.onload=()=>{MG.img[id]=im;if(byId[id]?.look==='disk'||['sun','earth','moon','mars','jupiter'].includes(id))calibrate(id,im);if(shown&&shown.img===id)thumb(shown)};im.src=`assets/img/${id}.webp`}
 
 // ---------- drawing an object by look ----------
-function drawDisk(c,o,x,y,dd){const im=MG.img[o.img],r=dd/2;
+function drawDisk(c,o,x,y,dd){if(MG.planet&&MG.planet.has(o.id)){MG.planet.draw(c,o.id,x,y,dd/2);return}const im=MG.img[o.img],r=dd/2;
   if(o.id==='sun'){D.glow(c,x,y,r*1.5,'rgba(255,190,90,.55)','rgba(255,140,40,0)');}
   if(!im||!CAL[o.img]){D.ball(c,x,y,r,o.col);return}
   const k=CAL[o.img],s=dd/k.d;const iw=s,ih=s*im.height/im.width;
@@ -87,8 +88,8 @@ const BG=[[28,[3,3,10],[1,1,4]],[7,[3,5,16],[1,2,7]],[5,[10,22,48],[3,7,18]],[0,
 function bgAt(z){for(let i=0;i<BG.length-1;i++){const[z0,a0,b0]=BG[i],[z1,a1,b1]=BG[i+1];if(z<=z0&&z>=z1){const f=(z0-z)/(z0-z1),m=(p,q)=>p.map((v,k)=>Math.round(v+(q[k]-v)*f));return[m(a0,a1),m(b0,b1)]}}return[[0,0,0],[0,0,0]]}
 const DUST=Array.from({length:180},(_,i)=>{const R=MG.util.rng(100+i);const a=R()*TAU,dd=.08+R()*1.1;return[Math.cos(a)*dd,Math.sin(a)*dd,R()*2,R()]});
 const STARS=Array.from({length:420},(_,i)=>{const R=MG.util.rng(900+i);return[R(),R(),R()*1.3+.3,R()*TAU]});
-function background(t){const[top,bot]=bgAt(z);const g=c.createLinearGradient(0,0,0,H);g.addColorStop(0,`rgb(${top})`);g.addColorStop(1,`rgb(${bot})`);c.fillStyle=g;c.fillRect(0,0,W,H);
-  const sa=clamp((z-5.5)/2,0,1);if(sa>0)for(const[x,y,s,ph]of STARS){c.fillStyle=`rgba(225,232,255,${sa*(.3+.3*Math.sin(t*1.3+ph))*s/1.6})`;c.fillRect(x*W,y*H,s,s)}
+function background(t){const[top,bot]=bgAt(z);c.clearRect(0,0,W,H);const sky=GL?clamp((z-5.3)/1.7,0,1):0;const g=c.createLinearGradient(0,0,0,H);g.addColorStop(0,`rgb(${top})`);g.addColorStop(1,`rgb(${bot})`);c.globalAlpha=1-sky;c.fillStyle=g;c.fillRect(0,0,W,H);c.globalAlpha=1;
+  const sa=GL?0:clamp((z-5.5)/2,0,1);if(sa>0)for(const[x,y,s,ph]of STARS){c.fillStyle=`rgba(225,232,255,${sa*(.3+.3*Math.sin(t*1.3+ph))*s/1.6})`;c.fillRect(x*W,y*H,s,s)}
   // dust that streams past as you zoom: the feeling of moving through ×10 steps
   const tint=z>5?'220,230,255':z>-1?'180,220,255':z>-8?'140,240,220':z>-19?'255,160,220':'190,160,255';
   for(const[ux,uy,ph,sz]of DUST){const e=((ph-z*0.9)%2+2)%2-1,s=10**e;const px=cx+ux*M*s,py=cy+uy*M*s;if(px<-20||px>W+20||py<-20||py>H+20)continue;
@@ -103,7 +104,7 @@ function frameLayout(){const[k,t]=bracket();const P=new Array(N);P[k]=[0,0];
   const e=ease(t),cam=k<N-1?[d[k][0]*e,d[k][1]*e]:[0,0];return{k,P,cam}}
 
 // ---------- main loop ----------
-function resize(){dpr=Math.min(devicePixelRatio||1,3);W=innerWidth;H=innerHeight;cv.width=Math.round(W*dpr);cv.height=Math.round(H*dpr);MG.W=W;MG.H=H}
+function resize(){dpr=Math.min(devicePixelRatio||1,GL?2:3);W=innerWidth;H=innerHeight;cv.width=Math.round(W*dpr);cv.height=Math.round(H*dpr);ovc.width=cv.width;ovc.height=cv.height;MG.W=W;MG.H=H}
 addEventListener('resize',resize);resize();
 function viewport(){const head=$('top').getBoundingClientRect().bottom+8;let bottom=H;
   if(W<900){bottom=Math.min(H-120,$('dock').getBoundingClientRect().top-6)}const right=W<900?W-56:W-90,left=W<900?8:440;
@@ -111,7 +112,8 @@ function viewport(){const head=$('top').getBoundingClientRect().bottom+8;let bot
 
 function frame(now){const dt=Math.min(.05,(now-last)/1000),t=now/1000;last=now;
   if(tz!==null){const dz=tz-z;if(reduce||Math.abs(dz)<1e-3){z=tz;tz=null}else{const rate=clamp(Math.abs(dz)*2.2,.5,14);z+=Math.sign(dz)*Math.min(Math.abs(dz),rate*dt)}}
-  tourTick(dt);viewport();
+  tourTick(dt);viewport();if(MG.planet)MG.planet.tick();vz+=((z-zPrev)/Math.max(dt,1e-3)-vz)*.25;zPrev=z;
+  ov.setTransform(dpr,0,0,dpr,0,0);ov.clearRect(0,0,W,H);
   c.setTransform(dpr,0,0,dpr,0,0);c.imageSmoothingEnabled=true;c.imageSmoothingQuality='high';background(t);
   const{k,P,cam}=frameLayout(),scale=M/10**z,diag=Math.hypot(W,H);drawn=[];const labels=[];
   // focus: the thing whose best-fit zoom is closest
@@ -121,8 +123,8 @@ function frame(now){const dt=Math.min(.05,(now-last)/1000),t=now/1000;last=now;
     const x=cx+(p[0]-cam[0])*scale,y=cy+(p[1]-cam[1])*scale,pw=o.w*scale,ph=o.h*scale,fp=o.fit*scale;
     if(fp<1.2){if(j<=k+3&&x>-5&&x<W+5&&y>-5&&y<H+5){c.fillStyle=o.col;c.globalAlpha=.7;c.beginPath();c.arc(x,y,1.3,0,TAU);c.fill();c.globalAlpha=1}continue}
     if(x+fp<-50||x-fp>W+50||y+fp<-50||y-fp>H+50)continue;
-    let a=1;const inside=Math.abs(cx-x)<pw/2&&Math.abs(cy-y)<ph/2,fd=o.fade||[3,9];if(inside&&fp>fd[0]*diag)a=1-clamp((fp/diag-fd[0])/(fd[1]-fd[0]),0,1);
-    if(o.in&&o.look!=='mark')a*=clamp((fp-24)/50,0,1);
+    let a=1;const inside=Math.abs(cx-x)<pw/2&&Math.abs(cy-y)<ph/2,fd=o.fade||[3,9];if((inside||o.look==='span')&&fp>fd[0]*diag)a=1-clamp((fp/diag-fd[0])/(fd[1]-fd[0]),0,1);
+    if(o.in&&o.look!=='mark')a*=o.look==='lens'?clamp((fp-130)/90,0,1):clamp((fp-24)/50,0,1);
     if(o.id==='betel'&&shown&&shown.id!=='betel'&&shown.id!=='solar')a*=.55;
     if(a<=.01)continue;c.globalAlpha=a;drawThing(c,o,x,y,pw,ph,t);c.globalAlpha=1;
     drawn.push([o,x,y,fp/2]);
@@ -130,10 +132,14 @@ function frame(now){const dt=Math.min(.05,(now-last)/1000),t=now/1000;last=now;
     else if(fp>=M*1.7&&a>.5&&!inside&&o.look!=='span'&&o.look!=='mark'){const ex=x+pw/2;if(x<0&&ex>30&&ex<W*.62)D.text(c,'← '+o.name+' ('+fmt(o.size)+')',ex+10,Math.max(cy-M*.36,150),13,'rgba(235,240,255,.85)','left',700)}}
   countRow(t,P,cam,scale);
   drawLabels(labels);
-  hud();requestAnimationFrame(frame)}
+  if(GL)MG.fx.render(cv,z,reduce?0:vz,t,{sky:1,cx:cx/W,cy:cy/H,bloom:.6});
+  titleCard(f,now);hud();requestAnimationFrame(frame)}
+function titleCard(f,now){if(f!==steadyObj){steadyObj=f;steadyAt=now}const settled=tz===null&&now-steadyAt>650&&Math.abs(f.zf-z)<.3;
+  if(settled&&f!==titled&&W>=900){titled=f;const el=$('title');el.querySelector('.t1').textContent=f.name.replace(/^(The|A|An) /,'');el.querySelector('.t2').textContent=(f.less?'less than ':'')+fmt(f.size)+(f.note?' '+f.note:'');
+    const nm=el.querySelector('.t1').textContent,avail=W>=900?W-90-450:W-70;el.querySelector('.t1').style.fontSize=clamp(avail/(nm.length*.98+.4),22,68)+'px';el.style.left=cx+'px';el.classList.remove('go');void el.offsetWidth;el.classList.add('go')}}
 
 // "109 Earths fit across": draw the smaller thing over and over, at true size, across the bigger one
-function countRow(t,P,cam,scale){const F=shown;if(!F||!F.vs||F.norow)return;const V=byId[F.vs];if(!V)return;const n=F.size/V.size;if(n<1.6||n>160)return;const p=P[F.i];if(!p)return;
+function countRow(t,P,cam,scale,c0){const F=shown;if(!F||!F.vs||F.norow)return;const V=byId[F.vs];if(!V)return;const n=F.size/V.size;if(n<1.6||n>160)return;const p=P[F.i];if(!p)return;
   const x=cx+(p[0]-cam[0])*scale,y=cy+(p[1]-cam[1])*scale,L=F.size*scale;if(L<90||L>M*2.2)return;
   const vs=V.size*scale,count=Math.ceil(n-0.05),prog=reduce?1:clamp((performance.now()-focusAt-500)/1600,0,1);const show=Math.ceil(count*prog);if(!show)return;
   const x0=x-L/2;c.save();
@@ -144,10 +150,10 @@ function countRow(t,P,cam,scale){const F=shown;if(!F||!F.vs||F.norow)return;cons
     else if(vs>=10&&V.look==='art'){drawThing(c,V,ix,y,V.w*scale,V.h*scale,t)}
     else{D.ball(c,ix,y,Math.max(1,vs/2),V.col)}}
   const nn=n<10?+n.toFixed(1):Math.round(n);const msg=`${nn} ${nick(V,nn)} ${F.look==='span'?'fit in the gap':'fit across'}`;
-  c.font='800 14px Nunito,system-ui,sans-serif';const tw=c.measureText(msg).width+22,ty=y-Math.max(vs,F.h*scale/2)-26;const bx=clamp(x,tw/2+6,W-tw/2-6);
-  c.restore();c.save();c.globalAlpha=prog;c.fillStyle='rgba(255,210,110,.95)';c.beginPath();c.roundRect(bx-tw/2,ty-13,tw,26,13);c.fill();c.fillStyle='#231400';c.textAlign='center';c.textBaseline='middle';c.fillText(msg,bx,ty+1);c.restore()}
+  c.font='800 14px Nunito,system-ui,sans-serif';const tw=c.measureText(msg).width+22,ty=W<900?Math.max(14,y-Math.max(vs,F.h*scale/2)-26):Math.min(H-24,y+Math.max(vs,F.h*scale/2)+46);const bx=clamp(x,tw/2+6,W-tw/2-6);
+  c.restore();{const c=ov;c.save();c.globalAlpha=prog;c.fillStyle='rgba(255,210,110,.95)';c.beginPath();c.roundRect(bx-tw/2,ty-13,tw,26,13);c.fill();c.fillStyle='#231400';c.textAlign='center';c.textBaseline='middle';c.fillText(msg,bx,ty+1);c.restore()}}
 
-function drawLabels(list){const boxes=[];list.sort((a,b)=>(b[0]===shown)-(a[0]===shown));
+function drawLabels(list){const c=ov;const boxes=[];list.sort((a,b)=>(b[0]===shown)-(a[0]===shown));
   for(const[o,x,y,pw,ph]of list){const isF=o===shown;const ly=o.look==='span'?y-18:y+Math.max(ph,o.look==='disk'||o.look==='lens'?pw:0)/2+16;if(ly<0||ly>H)continue;
     const t1=isF?`${o.name} · ${fmt(o.size)}`:o.name;c.font=`${isF?800:600} ${isF?14:12}px Nunito,system-ui,sans-serif`;const w=c.measureText(t1).width;const bx=[x-w/2-4,ly-9,w+8,18];
     if(boxes.some(b=>b[0]<bx[0]+bx[2]&&bx[0]<b[0]+b[2]&&b[1]<bx[1]+bx[3]&&bx[1]<b[1]+b[3]))continue;boxes.push(bx);
@@ -176,8 +182,8 @@ function showCard(o,stopText){shown=o;focusAt=performance.now();
 
 // ---------- tours ----------
 function tourGo(i){const T=MG.TOURS[tour.key];tour.i=clamp(i,0,T.stops.length-1);tour.hold=0;const[id,txt]=T.stops[tour.i];tz=byId[id].zf;showCard(byId[id],txt);tourUI()}
-function tourStart(key){tour.on=true;tour.key=key;tour.auto=true;tourGo(0)}
-function tourStop(){tour.on=false;tour.auto=false;shown=null;tourUI()}
+function tourStart(key){document.body.classList.add('tour');tour.on=true;tour.key=key;tour.auto=true;tourGo(0)}
+function tourStop(){document.body.classList.remove('tour');tour.on=false;tour.auto=false;shown=null;tourUI()}
 function tourUI(){$('tctl').hidden=!tour.on;$('bar').hidden=!tour.on;if(!tour.on){$('tag').textContent='';$('step').textContent='';return}
   const T=MG.TOURS[tour.key];$('tplay').textContent=tour.auto?'❚❚ Pause':'▶ Play';$('tprev').disabled=tour.i===0;$('tnext').disabled=tour.i===T.stops.length-1}
 function tourTick(dt){if(!tour.on)return;const T=MG.TOURS[tour.key];const txt=T.stops[tour.i][1];const need=Math.max(6,txt.length/16);

@@ -7,11 +7,15 @@
 <meta name="description" content="Zoom from the whole universe down to the Planck length. Real NASA and ESA photos, everything to scale, and simple explanations of just how big (and small) things are.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Nunito:wght@500;600;700;800;900&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Nunito:wght@300;500;600;700;800;900&display=swap">
 <link rel="stylesheet" href="css/style.css">
 </head>
 <body>
+<canvas id="fx" aria-hidden="true"></canvas>
 <canvas id="cv" aria-label="Zoomable picture of everything, from the universe to the Planck length, drawn to scale"></canvas>
+<canvas id="ov" aria-hidden="true"></canvas>
+<div class="lb top"></div><div class="lb bot"></div>
+<div id="title" aria-hidden="true"><div class="t1"></div><div class="t2"></div></div>
 
 <header id="top">
   <h1>Magnitude</h1>
@@ -63,6 +67,7 @@
 
 <script src="js/data.js"></script>
 <script src="js/art.js"></script>
+<script src="js/gl.js"></script>
 <script src="js/app.js"></script>
 </body>
 </html>

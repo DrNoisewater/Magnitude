@@ -20,7 +20,7 @@ function ball(c,x,y,r,col,alpha=1){if(r<0.4){c.fillStyle=col;c.globalAlpha*=alph
   c.save();c.globalAlpha*=alpha;c.fillStyle=g;circle(c,x,y,r);c.fill();
   if(r>6){const s=c.createRadialGradient(x-r*.35,y-r*.45,0,x-r*.35,y-r*.45,r*.35);s.addColorStop(0,'rgba(255,255,255,.55)');s.addColorStop(1,'rgba(255,255,255,0)');c.fillStyle=s;circle(c,x-r*.35,y-r*.45,r*.35);c.fill()}
   c.restore()}
-function text(c,t,x,y,size=13,col='rgba(238,241,255,.92)',align='center',weight=600){c.font=`${weight} ${size}px Nunito,system-ui,sans-serif`;c.textAlign=align;c.textBaseline='middle';
+function text(c,t,x,y,size=13,col='rgba(238,241,255,.92)',align='center',weight=600){if(MG.ov&&c===MG.mainCtx){const a=c.globalAlpha;c=MG.ov;c.globalAlpha=a;text(c,t,x,y,size,col,align,weight);c.globalAlpha=1;return}c.font=`${weight} ${size}px Nunito,system-ui,sans-serif`;c.textAlign=align;c.textBaseline='middle';
   c.lineWidth=Math.max(2,size/4);c.strokeStyle='rgba(3,4,12,.75)';c.lineJoin='round';c.strokeText(t,x,y);c.fillStyle=col;c.fillText(t,x,y)}
 function arrow(c,x0,y0,x1,y1,col,w=1.5,head=7){const a=Math.atan2(y1-y0,x1-x0);c.strokeStyle=col;c.fillStyle=col;c.lineWidth=w;c.beginPath();c.moveTo(x0,y0);c.lineTo(x1-Math.cos(a)*head*.8,y1-Math.sin(a)*head*.8);c.stroke();
   c.beginPath();c.moveTo(x1,y1);c.lineTo(x1-Math.cos(a-.45)*head,y1-Math.sin(a-.45)*head);c.lineTo(x1-Math.cos(a+.45)*head,y1-Math.sin(a+.45)*head);c.closePath();c.fill()}
@@ -149,13 +149,16 @@ A.human=(c,x,y,pw,ph,t)=>{const H=ph;if(H<4){c.fillStyle='#ffb38a';c.fillRect(x-
   if(H>90){c.fillStyle='#2a1a22';circle(c,-.026,-.41,.009);c.fill();circle(c,.026,-.41,.009);c.fill();c.strokeStyle='#2a1a22';c.lineWidth=.008;c.beginPath();c.arc(0,-.395,.03,.4,Math.PI-.4);c.stroke()}
   c.restore()};
 
-A.fingers=(c,x,y,pw,ph)=>{const u=pw/0.04;const fw=0.0165*u;if(pw<4)return;c.save();
-  for(const sd of[-1,1]){const tip=x+sd*0.00005*u,base=x+sd*pw*1.2;c.save();c.beginPath();
-    c.moveTo(base,y-fw/2);c.lineTo(tip-sd*fw/2,y-fw/2);c.arc(tip-sd*fw/2,y,fw/2,sd>0?-Math.PI/2:-Math.PI/2,sd>0?Math.PI/2:Math.PI*1.5,sd>0);c.lineTo(base,y+fw/2);c.closePath();
-    const g=c.createLinearGradient(0,y-fw/2,0,y+fw/2);g.addColorStop(0,'#f6c2a4');g.addColorStop(.5,'#eea98a');g.addColorStop(1,'#b8705a');c.fillStyle=g;c.fill();c.clip();
-    c.strokeStyle='rgba(150,80,60,.28)';c.lineWidth=Math.max(.5,fw*.012);for(let i=1;i<16;i++){c.beginPath();c.arc(tip-sd*fw*.55,y+fw*.12,fw*.035*i,0,TAU);c.stroke()}
-    c.fillStyle='rgba(255,225,215,.85)';c.beginPath();c.ellipse(tip-sd*fw*.95,y-fw*.42,fw*.55,fw*.16,0,0,TAU);c.fill();c.restore()}
-  c.restore();if(pw>160)text(c,'they meet here',x,y-fw/2-16,12)};
+A.fingers=(c,x,y,pw,ph)=>{const u=pw/0.04,fw=0.0165*u;if(pw<4)return;
+  for(const sd of[-1,1]){const tip=x+sd*0.00005*u,cx2=tip+sd*fw/2,base=x+sd*pw*1.5;c.save();
+    const P=new Path2D();P.moveTo(base,y-fw/2);P.lineTo(cx2,y-fw/2);P.arc(cx2,y,fw/2,-Math.PI/2,Math.PI/2,sd>0);P.lineTo(base,y+fw/2);P.closePath();
+    c.shadowColor='rgba(0,0,0,.45)';c.shadowBlur=fw*.25;c.shadowOffsetY=fw*.08;
+    const g=c.createLinearGradient(0,y-fw/2,0,y+fw/2);g.addColorStop(0,'#f9cdb2');g.addColorStop(.35,'#f0ae90');g.addColorStop(.8,'#c97b62');g.addColorStop(1,'#9c5644');c.fillStyle=g;c.fill(P);
+    c.shadowColor='transparent';c.clip(P);
+    const ss=c.createRadialGradient(tip-sd*fw*.3,y,0,tip-sd*fw*.3,y,fw*.8);ss.addColorStop(0,'rgba(255,140,120,.35)');ss.addColorStop(1,'rgba(255,140,120,0)');c.fillStyle=ss;c.fillRect(x-pw*2,y-fw,pw*4,fw*2);
+    c.strokeStyle='rgba(140,70,55,.3)';c.lineWidth=Math.max(.5,fw*.014);for(let k=1;k<18;k++){c.beginPath();c.ellipse(tip+sd*fw*.55,y+fw*.15,fw*.04*k,fw*.03*k,0,0,Math.PI*2);c.stroke()}
+    const n=c.createLinearGradient(0,y-fw/2,0,y-fw*.2);n.addColorStop(0,'rgba(255,236,228,.95)');n.addColorStop(1,'rgba(255,214,200,.5)');c.fillStyle=n;c.beginPath();c.ellipse(tip+sd*fw*1.05,y-fw*.43,fw*.62,fw*.13,0,0,Math.PI*2);c.fill();c.restore()}
+  if(pw>160)text(c,'they meet here',x,y-fw/2-16,12)};
 
 A.dna=(c,x,y,pw,ph,t)=>{const Rr=pw*.4,pitch=ph/3.25,N=Math.max(24,Math.min(220,ph/3|0)),items=[];
   const pairs=['#ff6b6b','#ffd93d','#6bcb77','#4d96ff'];
