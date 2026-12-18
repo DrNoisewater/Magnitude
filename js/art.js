@@ -149,16 +149,52 @@ A.human=(c,x,y,pw,ph,t)=>{const H=ph;if(H<4){c.fillStyle='#ffb38a';c.fillRect(x-
   if(H>90){c.fillStyle='#2a1a22';circle(c,-.026,-.41,.009);c.fill();circle(c,.026,-.41,.009);c.fill();c.strokeStyle='#2a1a22';c.lineWidth=.008;c.beginPath();c.arc(0,-.395,.03,.4,Math.PI-.4);c.stroke()}
   c.restore()};
 
-A.fingers=(c,x,y,pw,ph)=>{const u=pw/0.04,fw=0.0165*u;if(pw<4)return;
-  for(const sd of[-1,1]){const tip=x+sd*0.00005*u,cx2=tip+sd*fw/2,base=x+sd*pw*1.5;c.save();
-    const P=new Path2D();P.moveTo(base,y-fw/2);P.lineTo(cx2,y-fw/2);P.arc(cx2,y,fw/2,-Math.PI/2,Math.PI/2,sd>0);P.lineTo(base,y+fw/2);P.closePath();
-    c.shadowColor='rgba(0,0,0,.45)';c.shadowBlur=fw*.25;c.shadowOffsetY=fw*.08;
-    const g=c.createLinearGradient(0,y-fw/2,0,y+fw/2);g.addColorStop(0,'#f9cdb2');g.addColorStop(.35,'#f0ae90');g.addColorStop(.8,'#c97b62');g.addColorStop(1,'#9c5644');c.fillStyle=g;c.fill(P);
-    c.shadowColor='transparent';c.clip(P);
-    const ss=c.createRadialGradient(tip-sd*fw*.3,y,0,tip-sd*fw*.3,y,fw*.8);ss.addColorStop(0,'rgba(255,140,120,.35)');ss.addColorStop(1,'rgba(255,140,120,0)');c.fillStyle=ss;c.fillRect(x-pw*2,y-fw,pw*4,fw*2);
-    c.strokeStyle='rgba(140,70,55,.3)';c.lineWidth=Math.max(.5,fw*.014);for(let k=1;k<18;k++){c.beginPath();c.ellipse(tip+sd*fw*.55,y+fw*.15,fw*.04*k,fw*.03*k,0,0,Math.PI*2);c.stroke()}
-    const n=c.createLinearGradient(0,y-fw/2,0,y-fw*.2);n.addColorStop(0,'rgba(255,236,228,.95)');n.addColorStop(1,'rgba(255,214,200,.5)');c.fillStyle=n;c.beginPath();c.ellipse(tip+sd*fw*1.05,y-fw*.43,fw*.62,fw*.13,0,0,Math.PI*2);c.fill();c.restore()}
-  if(pw>160)text(c,'they meet here',x,y-fw/2-16,12)};
+// fingertip seen from the side, tip pointing +x, width 1 (≈16 mm). y down.
+const FINGER=(()=>{const P=new Path2D();P.moveTo(-7.5,-.6);P.bezierCurveTo(-5,-.58,-3,-.55,-2.05,-.5);P.quadraticCurveTo(-1.74,-.57,-1.42,-.49);
+  P.bezierCurveTo(-1.0,-.45,-.55,-.43,-.25,-.37);P.bezierCurveTo(-.03,-.31,.07,-.14,.06,.02);P.bezierCurveTo(.05,.28,-.2,.47,-.56,.51);
+  P.bezierCurveTo(-.95,.56,-1.3,.52,-1.5,.47);P.quadraticCurveTo(-1.6,.43,-1.7,.47);P.bezierCurveTo(-2.6,.57,-4.5,.6,-7.5,.64);P.closePath();
+  // nail seen a little from above: a broad, curved plate on the upper half
+  const N=new Path2D();N.moveTo(-1.12,-.44);N.bezierCurveTo(-1.2,-.3,-1.15,-.13,-1.02,-.08);N.bezierCurveTo(-.7,-.04,-.3,-.07,-.06,-.14);
+  N.bezierCurveTo(.02,-.2,.0,-.32,-.12,-.37);N.bezierCurveTo(-.4,-.44,-.8,-.47,-1.12,-.44);N.closePath();
+  const L=new Path2D();L.moveTo(-1.12,-.42);L.bezierCurveTo(-1.18,-.3,-1.12,-.14,-1.02,-.1);L.bezierCurveTo(-.92,-.2,-.9,-.34,-1.12,-.42);L.closePath();
+  const E=new Path2D();E.moveTo(-.2,-.1);E.bezierCurveTo(-.1,-.12,-.03,-.15,-.06,-.14);E.bezierCurveTo(.02,-.2,.0,-.32,-.12,-.37);E.bezierCurveTo(-.2,-.32,-.24,-.18,-.2,-.1);E.closePath();
+  return{P,N,L,E}})();
+TEX.pores=(()=>{const n=256,k=canvas(n),c=k.getContext('2d');c.fillStyle='rgb(128,128,128)';c.fillRect(0,0,n,n);
+  for(let i=0;i<2600;i++){const v=R()<.5?90:170;c.fillStyle=`rgba(${v},${v},${v},${rnd(.05,.18)})`;c.beginPath();c.arc(rnd(0,n),rnd(0,n),rnd(.4,1.4),0,TAU);c.fill()}return k})();
+function finger(c,sx,sy,s,sd){c.save();c.translate(sx,sy);c.scale(sd*s,s);const{P,N}=FINGER;
+  c.save();c.shadowColor='rgba(0,0,0,.5)';c.shadowBlur=s*.35;c.shadowOffsetY=s*.12;c.fillStyle='#c98a6c';c.fill(P);c.restore();
+  c.save();c.clip(P);
+  let g=c.createLinearGradient(0,-.5,0,.56);g.addColorStop(0,'#f2c3a6');g.addColorStop(.22,'#e8ad8c');g.addColorStop(.6,'#d38f70');g.addColorStop(.88,'#b86a52');g.addColorStop(1,'#93493a');c.fillStyle=g;c.fillRect(-8,-1,8.6,2);
+  // blood under thin skin at the tip: warmer, redder
+  g=c.createRadialGradient(-.15,.1,0,-.15,.1,.75);g.addColorStop(0,'rgba(225,95,80,.32)');g.addColorStop(1,'rgba(225,95,80,0)');c.fillStyle=g;c.fillRect(-1.2,-.6,1.4,1.3);
+  // soft sheen along the top and on the pad
+  g=c.createLinearGradient(0,-.5,0,-.2);g.addColorStop(0,'rgba(255,236,222,.45)');g.addColorStop(1,'rgba(255,236,222,0)');c.fillStyle=g;c.fillRect(-8,-.7,8.6,.55);
+  g=c.createRadialGradient(-.45,.36,0,-.45,.36,.3);g.addColorStop(0,'rgba(255,225,210,.28)');g.addColorStop(1,'rgba(255,225,210,0)');c.fillStyle=g;c.fillRect(-1,0,1,.6);
+  // skin texture
+  if(s>60){c.globalAlpha=.22;c.globalCompositeOperation='overlay';const pt=c.createPattern(TEX.pores,'repeat');pt.setTransform(new DOMMatrix().scale(.004));c.fillStyle=pt;c.fillRect(-8,-1,8.6,2);c.globalCompositeOperation='source-over';c.globalAlpha=1}
+  // knuckle folds on top, crease underneath
+  c.lineCap='round';c.strokeStyle='rgba(120,60,45,.45)';c.lineWidth=.012;
+  for(let k=0;k<5;k++){const x0=-1.92+k*.07;c.beginPath();c.moveTo(x0,-.5);c.quadraticCurveTo(x0+.04,-.36,x0-.01,-.24+k%2*.03);c.stroke()}
+  c.lineWidth=.02;c.strokeStyle='rgba(110,50,40,.55)';c.beginPath();c.moveTo(-1.62,.49);c.quadraticCurveTo(-1.6,.36,-1.66,.26);c.stroke();
+  c.lineWidth=.01;c.strokeStyle='rgba(110,50,40,.3)';c.beginPath();c.moveTo(-1.72,.5);c.quadraticCurveTo(-1.7,.4,-1.75,.32);c.stroke();
+  // fingerprint ridges where the pad curves round
+  c.strokeStyle='rgba(120,55,42,.18)';c.lineWidth=.008;for(let k=1;k<11;k++){c.beginPath();c.ellipse(-.38,.18,.14+k*.045,.1+k*.04,.25,-.3,1.9);c.stroke()}
+  // edge darkening (subsurface rim)
+  c.strokeStyle='rgba(140,55,45,.35)';c.lineWidth=.07;c.stroke(P);
+  c.restore();
+  // the nail: pink nail bed, pale half-moon, white free edge, glossy streak, cuticle and side fold
+  const{L,E}=FINGER;c.save();c.shadowColor='rgba(90,30,20,.35)';c.shadowBlur=s*.04;
+  g=c.createLinearGradient(0,-.46,0,-.06);g.addColorStop(0,'#f3c9bf');g.addColorStop(.5,'#eab4a8');g.addColorStop(1,'#d9978a');c.fillStyle=g;c.fill(N);c.restore();
+  c.save();c.clip(N);c.fillStyle='rgba(255,240,232,.55)';c.fill(L);c.fillStyle='rgba(255,250,242,.92)';c.fill(E);
+  g=c.createLinearGradient(0,-.44,0,-.26);g.addColorStop(0,'rgba(255,255,255,0)');g.addColorStop(.45,'rgba(255,255,255,.7)');g.addColorStop(1,'rgba(255,255,255,0)');
+  c.fillStyle=g;c.beginPath();c.ellipse(-.55,-.33,.42,.05,-.06,0,TAU);c.fill();
+  g=c.createLinearGradient(0,-.3,0,-.06);g.addColorStop(0,'rgba(120,40,30,0)');g.addColorStop(1,'rgba(120,40,30,.22)');c.fillStyle=g;c.fillRect(-1.3,-.5,1.4,.5);c.restore();
+  c.strokeStyle='rgba(150,70,58,.55)';c.lineWidth=.012;c.stroke(N);
+  c.strokeStyle='rgba(150,75,60,.45)';c.lineWidth=.025;c.beginPath();c.moveTo(-1.18,-.46);c.bezierCurveTo(-1.26,-.3,-1.2,-.12,-1.06,-.05);c.stroke();
+  c.strokeStyle='rgba(150,75,60,.25)';c.lineWidth=.02;c.beginPath();c.moveTo(-1.02,-.04);c.bezierCurveTo(-.7,0,-.3,-.03,-.04,-.1);c.stroke();
+  c.restore()}
+A.fingers=(c,x,y,pw,ph)=>{const s=0.015*pw/0.04;if(pw<4)return;finger(c,x-s*.05-0.00003*pw/0.04,y,s,1);finger(c,x+s*.05+0.00003*pw/0.04,y,s,-1);
+  if(pw>160)text(c,'they meet here',x,y-s*.62-14,12)};
 
 A.dna=(c,x,y,pw,ph,t)=>{const Rr=pw*.4,pitch=ph/3.25,N=Math.max(24,Math.min(220,ph/3|0)),items=[];
   const pairs=['#ff6b6b','#ffd93d','#6bcb77','#4d96ff'];

@@ -124,7 +124,7 @@ function frame(now){const dt=Math.min(.05,(now-last)/1000),t=now/1000;last=now;
     if(fp<1.2){if(j<=k+3&&x>-5&&x<W+5&&y>-5&&y<H+5){c.fillStyle=o.col;c.globalAlpha=.7;c.beginPath();c.arc(x,y,1.3,0,TAU);c.fill();c.globalAlpha=1}continue}
     if(x+fp<-50||x-fp>W+50||y+fp<-50||y-fp>H+50)continue;
     let a=1;const inside=Math.abs(cx-x)<pw/2&&Math.abs(cy-y)<ph/2,fd=o.fade||[3,9];if((inside||o.look==='span')&&fp>fd[0]*diag)a=1-clamp((fp/diag-fd[0])/(fd[1]-fd[0]),0,1);
-    if(o.in&&o.look!=='mark')a*=o.look==='lens'?clamp((fp-130)/90,0,1):clamp((fp-24)/50,0,1);
+    if((o.in||o.fadein)&&o.look!=='mark')a*=o.look==='lens'?clamp((fp-130)/90,0,1):clamp((fp-24)/50,0,1);
     if(o.id==='betel'&&shown&&shown.id!=='betel'&&shown.id!=='solar')a*=.55;
     if(a<=.01)continue;c.globalAlpha=a;drawThing(c,o,x,y,pw,ph,t);c.globalAlpha=1;
     drawn.push([o,x,y,fp/2]);

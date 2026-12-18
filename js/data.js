@@ -72,7 +72,7 @@ MG.OBJECTS = [
 {id:'fingers',in:'human',at:[0.389,0.049],name:'Two fingertips',size:0.04,look:'art',col:'#f0a98a',note:'across',vs:'ridges',
  kid:'Press two fingers together. They feel like they touch. But do they really? Start the "Do fingers touch?" trip to find out.',
  fact:'Your fingertips are packed with touch sensors that can feel bumps less than a thousandth of a millimetre high.'},
-{id:'ant',name:'An ant',size:5e-3,w:8e-3,look:'lens',col:'#b9733e',chip:'Ant',note:'long',vs:'sand',
+{id:'ant',fadein:1,name:'An ant',size:5e-3,w:8e-3,look:'lens',col:'#b9733e',chip:'Ant',note:'long',vs:'sand',
  kid:'To an ant, you are as tall as a mountain is to you. You are about 340 ants tall!',
  fact:'Many common ants are 2–10 mm long. Some ants can carry 10 to 50 times their own weight.'},
 {id:'ridges',in:'fingers',at:[0,0],name:'Fingerprint ridges',size:5e-4,w:1e-2,look:'lens',col:'#e0a088',note:'apart',vs:'hair',
