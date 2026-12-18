@@ -3,72 +3,96 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>Magnitude</title>
-<meta name="claude:search" content="An interactive, cinematic zoom through the sizes of everything, from the observable universe down to the Planck length, in the spirit of Powers of Ten. Real 3D planets, a glowing Sun, atoms and cells are drawn to true scale with simple kid-friendly explanations, count-it comparisons like 109 Earths across the Sun, a compare tool and guided zoom trips.">
-<meta name="description" content="Zoom from the whole universe down to the Planck length. Real NASA and ESA photos, everything to scale, and simple explanations of just how big (and small) things are.">
+<title>Magnitude size lab</title>
+<meta name="claude:search" content="Magnitude size lab: an interactive science lab about the sizes of everything, from the observable universe down to the Planck length. One station at a time with big labelled diagrams, a ruler and measuring tools, guess-then-test experiments, a notebook of your guesses, real 3D planets and kid-friendly explanations.">
+<meta name="description" content="A hands-on size lab: visit stations from the whole universe down to quarks, read labelled diagrams, measure with a ruler, guess and then test, and keep a notebook of what you find.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Nunito:wght@300;500;600;700;800;900&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;700;800;900&display=swap">
 <link rel="stylesheet" href="css/style.css">
 </head>
 <body>
-<canvas id="fx" aria-hidden="true"></canvas>
-<canvas id="cv" aria-label="Zoomable picture of everything, from the universe to the Planck length, drawn to scale"></canvas>
-<canvas id="ov" aria-hidden="true"></canvas>
-<div class="lb top"></div><div class="lb bot"></div>
-<div id="title" aria-hidden="true"><div class="t1"></div><div class="t2"></div></div>
-
 <header id="top">
-  <h1>Magnitude</h1>
-  <div id="pow">10⁰ <small>m</small></div>
-  <div id="sw">Screen is about 1 m wide</div>
-  <div id="steps"></div>
-  <div id="ruler"><i id="rulerbar"></i><span id="rulertxt"></span></div>
+  <h1>Magnitude <small>size lab</small></h1>
+  <button id="creditsbtn" class="ib" aria-label="Pictures and thanks">ⓘ</button>
 </header>
-<div id="stepflash" aria-hidden="true"></div>
 
-<div id="side">
-  <button id="zout" class="zb" aria-label="Zoom out ten times">−<small>bigger</small></button>
-  <div id="track" aria-hidden="true"><div id="thumb"></div></div>
-  <button id="zin" class="zb" aria-label="Zoom in ten times">+<small>smaller</small></button>
-  <button id="creditsbtn" class="ib" aria-label="Photo credits">ⓘ</button>
-</div>
+<nav id="ladder" aria-label="Stations, biggest to smallest"></nav>
 
-<div id="dock">
-  <section id="card" aria-live="polite">
-    <div id="meta"><span id="tag"></span><span id="step"></span></div>
-    <div id="head">
-      <img id="thumbimg" alt="" hidden>
-      <div><h2 id="nm">You</h2><div id="sz"></div></div>
-    </div>
+<main id="stage">
+  <canvas id="cv" aria-label="The station's labelled diagram. Drag to move, pinch or scroll to zoom a little, tap a label to learn about it."></canvas>
+  <div id="sname" class="chip"></div>
+  <div id="stagehud"><span id="vw"></span><span id="you"></span><span id="gridnote"></span></div>
+  <div id="ruler" role="img" aria-label="Ruler"><i></i><span id="rulertxt"></span><b id="rulerend" title="Drag to change the length" aria-hidden="true"></b></div>
+  <div id="zoombar">
+    <button id="zout" aria-label="Zoom out">−</button>
+    <input id="zoom" type="range" aria-label="Zoom">
+    <button id="zin" aria-label="Zoom in">+</button>
+    <span id="zlabel"></span>
+  </div>
+</main>
+
+<aside id="panel">
+  <div class="stepper"><button id="prev"></button><button id="next"></button></div>
+  <div role="tablist" class="tabs">
+    <button role="tab" id="tab-learn" aria-selected="true">Learn</button>
+    <button role="tab" id="tab-tools" aria-selected="false">Tools</button>
+    <button role="tab" id="tab-exp" aria-selected="false">Experiment</button>
+    <button role="tab" id="tab-notebook" aria-selected="false">Notebook <span id="nbcount"></span></button>
+  </div>
+  <section id="p-learn" role="tabpanel">
+    <h2 id="nm"></h2>
+    <div id="sz"></div>
     <p id="kid"></p>
-    <div id="vs"></div>
+    <div id="labelfact" class="labelfact" hidden></div>
+    <p id="labelhint" class="dim">👆 Tap any label on the picture to find out more.</p>
+    <div id="learnx"></div>
+    <button id="morebtn" class="xbtn ghost" aria-expanded="false">More facts</button>
     <p id="fact" hidden></p>
-    <div id="bar" hidden><i id="bari"></i></div>
-    <div id="tctl" hidden><button id="tprev" aria-label="Previous stop">◀</button><button id="tplay">❚❚ Pause</button><button id="tnext" aria-label="Next stop">▶</button><button id="texit" aria-label="End trip">✕</button></div>
-    <div id="actions"><button id="more" aria-expanded="false">More facts</button><button id="cmpbtn">⚖️ Compare</button></div>
-    <div id="hint">Pinch, scroll or drag up and down to zoom. Tap anything to fly to it.</div>
   </section>
-  <nav id="chips" aria-label="Places to visit"></nav>
-</div>
-
-<dialog id="cmp" aria-labelledby="cmph">
-  <div class="dh"><h2 id="cmph">Compare two things</h2><button id="cmpclose" aria-label="Close">✕</button></div>
-  <div class="pick"><select id="ca" aria-label="First thing"></select><button id="cswap" aria-label="Swap">⇄</button><select id="cb" aria-label="Second thing"></select></div>
-  <canvas id="cc"></canvas>
-  <div id="cout"></div>
-</dialog>
+  <section id="p-tools" role="tabpanel" hidden>
+    <label class="xt"><input type="checkbox" id="t-ruler" checked> 📏 Ruler</label>
+    <p class="dim">Drag the ruler anywhere. Drag its right end to make it longer or shorter: it snaps to a friendly length.</p>
+    <label class="xt"><input type="checkbox" id="t-measure"> 📐 Measure between two points</label>
+    <p class="dim">Turn it on, then tap two places on the picture.</p>
+    <p class="dim">🧍 The line under the picture always tells you how many of <b>you</b> would fit across the view.</p>
+    <p class="dim">🔍 Zoom with the slider, the mouse wheel or two fingers. Double-tap to reset.</p>
+  </section>
+  <section id="p-exp" role="tabpanel" hidden></section>
+  <section id="p-notebook" role="tabpanel" hidden>
+    <p class="dim">Every guess you test is written down here, on this device only.</p>
+    <ul id="nblist"></ul>
+    <button id="nbclear" class="xbtn ghost">Clear notebook</button>
+  </section>
+</aside>
 
 <dialog id="credits" aria-labelledby="credh">
   <div class="dh"><h2 id="credh">Pictures and thanks</h2><button id="credclose" aria-label="Close">✕</button></div>
-  <p>Sizes are rounded. Where science isn't sure (how big a quark is, what happens at the Planck length), the cards say so. Photos:</p>
+  <p>Sizes are rounded. Where science isn't sure (how big a quark is, what happens at the Planck length), the lab says so. Photos:</p>
   <ul id="credlist"></ul>
-  <p class="dim">Atoms, molecules, the cosmic web and other things no camera can photograph are drawn in code.</p>
+  <p class="dim">Atoms, cells, the cosmic web and other things no camera can photograph are drawn in code.</p>
 </dialog>
 
 <script src="js/data.js"></script>
 <script src="js/art.js"></script>
 <script src="js/gl.js"></script>
-<script src="js/app.js"></script>
+<script src="js/lab.js"></script>
+<script src="js/stations/universe.js"></script>
+<script src="js/stations/milkyway.js"></script>
+<script src="js/stations/solar.js"></script>
+<script src="js/stations/sun.js"></script>
+<script src="js/stations/earth.js"></script>
+<script src="js/stations/everest.js"></script>
+<script src="js/stations/whale.js"></script>
+<script src="js/stations/ant.js"></script>
+<script src="js/stations/hair.js"></script>
+<script src="js/stations/blood.js"></script>
+<script src="js/stations/virus.js"></script>
+<script src="js/stations/dna.js"></script>
+<script src="js/stations/atom.js"></script>
+<script src="js/stations/nucleus.js"></script>
+<script src="js/stations/proton.js"></script>
+<script src="js/stations/planck.js"></script>
+<script src="js/stations/bench.js"></script>
 </body>
 </html>

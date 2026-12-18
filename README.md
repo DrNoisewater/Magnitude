@@ -1,24 +1,22 @@
-# Magnitude
+# Magnitude size lab
 
-Zoom from the whole observable universe (~10²⁷ m) down to the Planck length (~10⁻³⁵ m) — about 62 "zoom steps", each ×10.
-Made to make *differences in size* easy to feel, explained simply enough for a five-year-old.
+A hands-on science lab about the sizes of everything, from the whole observable universe (~10²⁷ m) down to the Planck length (~10⁻³⁵ m).
+Made for kids: simple words first, **More facts** for grown-ups.
 
-## What's in it
-- **Cinematic GPU rendering**: real 3D spinning planets built from NASA global maps (Earth with city lights at night and real clouds), a boiling Sun with corona, a shader star sky with the Milky Way, bloom, warp blur when zooming fast, film grain and documentary-style titles.
-- **Real photos** where they exist: Hubble Ultra Deep Field, the Milky Way, Andromeda, the Sun (SDO), Earth (DSCOVR), Moon, Mars, Jupiter, Saturn. Credits are in the ⓘ panel.
-- **Drawn in code** where no camera can go (or no free photo was available): cosmic web, Betelgeuse, atoms, molecules, DNA, cells, bacteria, virus, nucleus, proton, quark, quantum foam.
-- **Things stand side by side or nest inside each other**, always to true scale: the Sun next to the planets, a whale next to you, the nucleus hidden inside the atom.
-- **"109 Earths fit across"**: the smaller thing is drawn over and over across the bigger one so you can count it.
-- **Zoom steps from you**, a live scale bar, and a "screen is about … wide" readout.
-- **Compare tool**: pick any two things — "If an atom's nucleus were a marble, the atom would be 409 m: about the size of the Eiffel Tower."
-- **Two guided trips**: "Do fingers touch?" (zoom in) and "Blast off!" (zoom out).
-- Simple explanation first; **More facts** for grown-ups.
+## How it works
+- **Scale ladder** (left, or along the top on a phone): every station, biggest to smallest, with its power of ten.
+- **One station at a time** on the stage: a big labelled diagram. Tap any label to learn about that part.
+- **Lab panel**: *Learn* (what it is), *Tools*, *Experiment* (guess first, then test), *Notebook* (every guess you tested, saved on your device).
+- **Tools that are always there**: a draggable ruler that snaps to friendly lengths, measure-between-two-points, a measuring grid, and "how many of you" fit across the view.
+- **Stations**: observable universe, Milky Way, Solar System, Sun, Earth & Moon, Everest & the sky, whale & you, ant & sand, hair & skin, blood & bacteria, virus & light, DNA, atom, nucleus, proton & quarks, the unknown & the Planck length, and the **Comparison Bench** (any two things side by side to scale).
+- Real 3D Earth, Moon, Mars, Jupiter and Sun from NASA maps; credits in the ⓘ panel.
 
 ## Files
-- `index.html` – page; `css/style.css` – styles
-- `js/data.js` – every object, its size, simple + grown-up text, trips, comparisons, photo credits
-- `js/art.js` – everything drawn in code
-- `js/app.js` – zoom engine, layout, card, compare tool, gestures
-- `assets/img/*.webp` – photos
+- `index.html`, `css/style.css`
+- `js/data.js`: sizes, kid text and facts, everyday comparisons, photo credits
+- `js/art.js`: pictures drawn in code; `js/gl.js`: 3D planets
+- `js/lab.js`: the lab shell (station contract at the top)
+- `js/stations/*.js`: one file per station
+- `assets/`: photos and planet maps
 
-No build step. Serve the folder with any static host (e.g. GitHub Pages). Opening `index.html` directly also works.
+No build step. Serve the folder with any static host (e.g. GitHub Pages).

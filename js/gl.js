@@ -1,7 +1,6 @@
 /* Magnitude: GPU layer.
-   MG.planet  – real 3D planets and a living Sun, drawn into the 2D scene
-   MG.fx      – the cinematic finish: sky, bloom, warp blur, lens, grain, grade
-   Both switch themselves off if WebGL2 is missing; the 2D picture still works. */
+   MG.planet – real 3D planets and a living Sun, drawn into the 2D scene. Switches itself off if WebGL2 is missing.
+*/
 (function(){
 const MG=window.MG;
 const VS=`#version 300 es
@@ -95,7 +94,7 @@ try{
     gl.uniform1f(pr.u.uTilt,d.tilt);gl.uniform1f(pr.u.uMode,d.mode);gl.uniform1f(pr.u.uAtm,d.atm);gl.uniform3fv(pr.u.uAtmCol,d.atmCol||[0,0,0]);gl.uniform3fv(pr.u.uL,L);
     gl.uniform1f(pr.u.uLodD,lod(d.maps[0]));gl.uniform1f(pr.u.uLodN,lod(d.maps[1]));gl.uniform1f(pr.u.uLodC,lod(d.maps[2]));
     gl.drawArrays(gl.TRIANGLES,0,3)}
-  P={has:id=>!!DEF[id]&&!!ready[id],
+  P={def:DEF,has:id=>!!DEF[id]&&!!ready[id],
     tick(){frameNo++},
     // draw planet `id` with centre (x,y) and radius r (css px) onto 2D context c
     draw(c,id,x,y,r){const d=DEF[id],pad=id==='sun'?2.2:1+(d.atm||0),R=r*pad,W=MG.W,H=MG.H,q=Math.min(devicePixelRatio||1,2);
@@ -107,78 +106,4 @@ try{
 }catch(e){console.warn('planet renderer off',e);P=null}
 MG.planet=P;
 
-// =====================================================================================
-// Cinematic finish
-// =====================================================================================
-const SKY=`#version 300 es
-precision highp float;in vec2 uv;out vec4 o;uniform vec2 uRes;uniform float uZ,uT;
-${NOISE}
-float stars(vec2 p,float dens,float sz){vec2 i=floor(p),f=fract(p);float h=h2(i);if(h>dens)return 0.;vec2 c=vec2(h2(i+3.1),h2(i+7.7))*.8+.1;
- float d=length(f-c);float b=pow(h2(i+1.3),6.)*1.8+.15;return b*exp(-d*d/(sz*sz));}
-void main(){vec2 p=(gl_FragCoord.xy-uRes*.5)/uRes.y;float ang=uZ*.06;p=mat2(cos(ang),-sin(ang),sin(ang),cos(ang))*p;
- float inGal=smoothstep(5.3,7.,uZ)*(1.-smoothstep(19.6,20.9,uZ));float deep=smoothstep(21.,23.,uZ);
- // the Milky Way band, seen from inside
- float band=p.y*.85+p.x*.42+.05;float bw=exp(-band*band*9.);
- vec3 q=vec3(p*2.2,uZ*.01);float cl=fbm(q*1.6)*.9+fbm(q*4.)*.35;float dust=smoothstep(.45,.8,fbm(q*3.+vec3(5.)))*exp(-band*band*40.);
- vec3 mw=(vec3(.45,.55,.9)*cl*cl+vec3(.95,.75,.5)*exp(-(p.x+.3)*(p.x+.3)*2.)*cl*cl*.8)*bw*(1.-dust*.9)*.2;
- vec2 sp=gl_FragCoord.xy/uRes.y;float px=1./uRes.y;
- float s=stars(sp*240.,.18+bw*.3,.06)+stars(sp*90.+3.,.12,.05)*1.3+stars(sp*600.+7.,.35+bw*.5,.09)*.5;
- vec3 sc=mix(vec3(.75,.85,1.),vec3(1.,.85,.7),h2(floor(sp*240.)));float tw=.8+.2*sin(uT*2.+h2(floor(sp*240.))*40.);
- vec3 col=(mw+sc*s*tw*.9)*inGal;
- // beyond our galaxy: faint far-away galaxies
- float g=stars(sp*70.+11.,.10,.09)*1.2;col+=vec3(1.,.85,.75)*g*deep*.5+vec3(.05,.05,.1)*fbm(vec3(p*3.,1.))*deep*.3;
- o=vec4(col,1.);}`;
-const COMP=`#version 300 es
-precision highp float;in vec2 uv;out vec4 o;uniform sampler2D tS,tK;uniform float uSky;
-void main(){vec4 s=texture(tS,uv);vec3 k=texture(tK,uv).rgb*uSky;o=vec4(k*(1.-s.a)+s.rgb,1.);}`;
-const BRIGHT=`#version 300 es
-precision highp float;in vec2 uv;out vec4 o;uniform sampler2D t;uniform vec2 uPx;uniform float uTh;
-void main(){vec3 c=vec3(0);for(int i=0;i<4;i++){vec2 d=vec2(i%2==0?-.5:.5,i<2?-.5:.5)*uPx;c+=texture(t,uv+d).rgb;}c*=.25;
- float l=max(c.r,max(c.g,c.b));float k=clamp((l-uTh)/(1.-uTh+.0001),0.,1.);o=vec4(c*k*k,1.);}`;
-const BLUR=`#version 300 es
-precision highp float;in vec2 uv;out vec4 o;uniform sampler2D t;uniform vec2 uDir;
-void main(){vec3 c=texture(t,uv).rgb*.227;c+=(texture(t,uv+uDir*1.385).rgb+texture(t,uv-uDir*1.385).rgb)*.316;c+=(texture(t,uv+uDir*3.231).rgb+texture(t,uv-uDir*3.231).rgb)*.07;o=vec4(c,1.);}`;
-const FINAL=`#version 300 es
-precision highp float;in vec2 uv;out vec4 o;uniform sampler2D tC,tB1,tB2,tB3;uniform vec2 uRes,uCtr;uniform float uT,uWarp,uBloom,uCA;
-float h(vec2 p){return fract(sin(dot(p,vec2(12.9898,78.233)))*43758.5453);}
-vec3 shoulder(vec3 c){return mix(c,.8+(1.-exp(-(c-.8)*5.))*.2,step(.8,c));}
-void main(){vec2 c=uCtr;vec2 d=uv-c;float r=length(d*vec2(uRes.x/uRes.y,1.));
- vec3 col;
- if(abs(uWarp)>.002){col=vec3(0);float w=0.;for(int i=0;i<12;i++){float k=float(i)/11.;float s=1.-uWarp*k*.16;float wt=1.-k*.6;col+=texture(tC,c+d*s).rgb*wt;w+=wt;}col/=w;}
- else{vec2 ca=d*uCA*r;col=vec3(texture(tC,uv-ca).r,texture(tC,uv).g,texture(tC,uv+ca).b);}
- vec3 b=texture(tB1,uv).rgb*.5+texture(tB2,uv).rgb*.8+texture(tB3,uv).rgb*1.1;col+=b*uBloom;
- col=shoulder(col);
- float l=dot(col,vec3(.299,.587,.114));col=mix(col,col*col*(3.-2.*col),.12);col+=vec3(-.004,.004,.014)*(1.-l)*(1.-l);
- col*=1.-smoothstep(.55,1.35,r)*.55;
- col+=(h(uv*uRes+fract(uT*7.)*91.)-.5)*.035;
- o=vec4(col,1.);}`;
-
-let F=null;
-try{
-  const fx=document.getElementById('fx');const gl=fx.getContext('webgl2',{alpha:false,antialias:false,premultipliedAlpha:true,preserveDrawingBuffer:false});if(!gl)throw 0;
-  quad(gl);const P1=prog(gl,SKY),P2=prog(gl,COMP),P3=prog(gl,BRIGHT),P4=prog(gl,BLUR),P5=prog(gl,FINAL);
-  const mkTex=()=>{const t=gl.createTexture();gl.bindTexture(gl.TEXTURE_2D,t);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MIN_FILTER,gl.LINEAR);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MAG_FILTER,gl.LINEAR);
-    gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_WRAP_S,gl.CLAMP_TO_EDGE);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_WRAP_T,gl.CLAMP_TO_EDGE);return t};
-  const half=gl.getExtension('EXT_color_buffer_half_float')||gl.getExtension('EXT_color_buffer_float');
-  const mkFB=(w,h)=>{const t=mkTex();if(half)gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA16F,w,h,0,gl.RGBA,gl.HALF_FLOAT,null);else gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,w,h,0,gl.RGBA,gl.UNSIGNED_BYTE,null);
-    const f=gl.createFramebuffer();gl.bindFramebuffer(gl.FRAMEBUFFER,f);gl.framebufferTexture2D(gl.FRAMEBUFFER,gl.COLOR_ATTACHMENT0,gl.TEXTURE_2D,t,0);return{t,f,w,h}};
-  const scene=mkTex();let fb=null,W=0,H=0;
-  function size(w,h){if(w===W&&h===H)return;W=w;H=h;fb={sky:mkFB(Math.ceil(w/2),Math.ceil(h/2)),comp:mkFB(w,h)};
-    const lv=[2,4,8,16].map(s=>[mkFB(Math.max(1,w/s|0),Math.max(1,h/s|0)),mkFB(Math.max(1,w/s|0),Math.max(1,h/s|0))]);fb.lv=lv}
-  const draw=(P,target,w,h)=>{gl.useProgram(P.p);gl.bindFramebuffer(gl.FRAMEBUFFER,target?target.f:null);gl.viewport(0,0,w,h);gl.drawArrays(gl.TRIANGLES,0,3)};
-  const bind=(unit,t,P,name)=>{gl.activeTexture(gl.TEXTURE0+unit);gl.bindTexture(gl.TEXTURE_2D,t);gl.uniform1i(P.u[name],unit)};
-  F={render(src,z,vz,t,opts){const w=src.width,h=src.height;if(fx.width!==w||fx.height!==h){fx.width=w;fx.height=h}size(w,h);
-      gl.bindTexture(gl.TEXTURE_2D,scene);gl.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL,true);gl.pixelStorei(gl.UNPACK_FLIP_Y_WEBGL,true);gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,gl.RGBA,gl.UNSIGNED_BYTE,src);
-      // sky
-      gl.useProgram(P1.p);gl.uniform2f(P1.u.uRes,fb.sky.w,fb.sky.h);gl.uniform1f(P1.u.uZ,z);gl.uniform1f(P1.u.uT,t);draw(P1,fb.sky,fb.sky.w,fb.sky.h);
-      // scene over sky
-      gl.useProgram(P2.p);bind(0,scene,P2,'tS');bind(1,fb.sky.t,P2,'tK');gl.uniform1f(P2.u.uSky,opts.sky);draw(P2,fb.comp,w,h);
-      // bloom chain
-      let src2=fb.comp;fb.lv.forEach((L,i)=>{const[a,b]=L;gl.useProgram(P3.p);bind(0,src2.t,P3,'t');gl.uniform2f(P3.u.uPx,1/src2.w,1/src2.h);gl.uniform1f(P3.u.uTh,i?0:.62);draw(P3,a,a.w,a.h);
-        gl.useProgram(P4.p);bind(0,a.t,P4,'t');gl.uniform2f(P4.u.uDir,1/a.w,0);draw(P4,b,b.w,b.h);bind(0,b.t,P4,'t');gl.uniform2f(P4.u.uDir,0,1/a.h);draw(P4,a,a.w,a.h);src2=a});
-      gl.useProgram(P5.p);bind(0,fb.comp.t,P5,'tC');bind(1,fb.lv[1][0].t,P5,'tB1');bind(2,fb.lv[2][0].t,P5,'tB2');bind(3,fb.lv[3][0].t,P5,'tB3');
-      gl.uniform2f(P5.u.uRes,w,h);gl.uniform2f(P5.u.uCtr,opts.cx,1-opts.cy);gl.uniform1f(P5.u.uT,t);gl.uniform1f(P5.u.uWarp,Math.max(-1.2,Math.min(1.2,vz*.09)));gl.uniform1f(P5.u.uBloom,opts.bloom);gl.uniform1f(P5.u.uCA,.0016);
-      draw(P5,null,w,h)}};
-}catch(e){console.warn('cinematic layer off',e);F=null}
-MG.fx=F;
 })();
