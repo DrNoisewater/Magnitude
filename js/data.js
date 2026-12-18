@@ -128,44 +128,6 @@ MG.OBJECTS = [
  fact:'About 1.6 × 10⁻³⁵ m. "Quantum foam" is still theory and has not been observed. An atom is about as many times bigger than this as the universe is bigger than a grain of sand… and then some.'}
 ];
 
-/* Guided trips. Each stop: id + what to say. */
-MG.TOURS = {
- touch:{name:'Do fingers touch?',icon:'👆',stops:[
-  ['fingers','Press your fingertips together. Feels like they touch, right? Let\'s zoom in — way in — to the exact spot where they meet.'],
-  ['ridges','Your fingerprints! Only the tops of these little ridges press together. The valleys between them never meet at all.'],
-  ['skincells','Closer… your skin is a wall of tiny flat bricks called cells. Each one is too small for your eyes to see.'],
-  ['redcells','Under the skin, red blood cells rush by carrying oxygen. Each one is about 10 times smaller than a skin cell.'],
-  ['bacteria','Tiny bacteria live right there in the "gap" between your fingers. Most are harmless.'],
-  ['virus','A virus: so small that light itself is too big to show it.'],
-  ['dna','Inside every cell is DNA, a twisty ladder of instructions. We are now about a million times smaller than your fingertip.'],
-  ['touch','HERE is where your fingers "touch". The atoms never really bump. Their outsides push each other away, and that push is what you feel. So… your fingers never truly touch!'],
-  ['atom','One atom. It\'s a fuzzy cloud, and it\'s almost entirely empty. The nucleus in the middle is so small you can\'t see it yet.'],
-  ['nucleus','There it is: the nucleus, 27,000 times smaller than the atom. If the atom were a football stadium, this would be a pea in the middle.'],
-  ['proton','Zoom into one proton and find three quarks, held by gluons.'],
-  ['quark','A quark. Nobody knows how big it is — it might have no size at all.'],
-  ['lhc','This is the smallest distance any experiment has ever checked. Beyond here, it\'s all unknown.'],
-  ['desert','Sixteen ×10 steps of nothing we know about…'],
-  ['planck','The Planck length: the bottom of the scale. Your fingertip is about 10³³ times bigger than this — that\'s a 1 with 33 zeros!']]},
- out:{name:'Blast off!',icon:'🚀',stops:[
-  ['human','Here you are. Let\'s zoom out, ten times at a time, and see how small you get.'],
-  ['whale','A blue whale: as long as about 17 of you lying head to toe.'],
-  ['pitch','A football pitch. The whale fits along it more than 3 times.'],
-  ['everest','Mount Everest: 8.8 km tall. Stack 5,000 of you to reach the top.'],
-  ['moon','The Moon. Everest is just a bump far too small to see now.'],
-  ['earth','Earth. 3.7 Moons fit across it. All 8 billion people are on here somewhere.'],
-  ['moondist','The trip to the Moon: 30 Earths would fit in the gap.'],
-  ['jupiter','Jupiter: 11 Earths across.'],
-  ['sun','The Sun: 109 Earths across. Earth is that tiny dot on the right.'],
-  ['au','The Sun and Earth are 107 Suns apart. Space is very, very empty.'],
-  ['solar','Our whole Solar System. Even the Sun is now just a dot.'],
-  ['lightyear','One light-year: how far light goes in a year.'],
-  ['nearby','To the very nearest star: over 4 light-years.'],
-  ['milkyway','Our galaxy, the Milky Way. Our Sun is one of hundreds of billions of stars in it.'],
-  ['localgroup','Our galaxy and its neighbours.'],
-  ['laniakea','A supercluster of 100,000 galaxies. Our galaxy is a speck in here.'],
-  ['universe','Everything we can see. You are about 10²⁷ times smaller than this — that\'s a 1 with 27 zeros!']]}
-};
-
 /* Everyday things, for "if this were a marble…" comparisons. */
 MG.FAMILIAR = [
  [7e-5,'the width of a hair'],[1e-3,'a grain of sand'],[5e-3,'an ant'],[1.5e-2,'a marble'],[6.7e-2,'a tennis ball'],
