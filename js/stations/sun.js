@@ -22,7 +22,7 @@ MG.station({id:'sun',obj:'sun',icon:'☀️',unit:R,span:3.4,bg:'space',
       c.strokeStyle='rgba(255,230,170,.5)';for(const[a2,d2,s]of CELLS){const cx=x+Math.cos(-a2)*r*d2,cy=y+Math.sin(-a2)*r*d2,k=r*s;c.beginPath();c.arc(cx,cy,k,t*1.5+a2*5,t*1.5+a2*5+TAU*.8);c.stroke()}
       c.restore();c.strokeStyle='rgba(255,255,255,.35)';c.lineWidth=1;for(const f of[.25,.7]){c.beginPath();c.arc(x,y,r*f,-Math.PI/2,0);c.stroke()}}
     // Earth to the same scale
-    const ex=x+v.L(1.45),ey=y+v.L(.55),er=Math.max(v.L(ER),.8);if(MG.planet&&MG.planet.has('earth')&&er>3)MG.planet.draw(c,'earth',ex,ey,er);else D.ball(c,ex,ey,er,'#4f8fe0');
+    const ex=x+v.L(.62),ey=y-v.L(1.22),er=Math.max(v.L(ER),.8);if(MG.planet&&MG.planet.has('earth')&&er>3)MG.planet.draw(c,'earth',ex,ey,er);else D.ball(c,ex,ey,er,'#4f8fe0');
     // the row of Earths across the middle
     if(st.row>0){const n=Math.floor(st.row),d=v.L(ER*2);c.globalAlpha=.95;for(let i=0;i<n;i++){const px=x-r+d*(i+.5);D.ball(c,px,y,Math.max(d/2,.6),'#5d9bea')}c.globalAlpha=1;
       D.text(c,n+(n===1?' Earth':' Earths'),x,y+r*.12+14,15,'#fff','center',900)}},
@@ -31,7 +31,7 @@ MG.station({id:'sun',obj:'sun',icon:'☀️',unit:R,span:3.4,bg:'space',
     {at:[-.35,-.2],t:'Sunspots',f:'Cooler, darker patches (still about 3,500 °C!). Each one can be bigger than the Earth.'},
     {at:[-.7,.69],t:'Photosphere (surface)',f:'The part we see shining. About 5,500 °C. It is not solid: it is a layer of glowing gas.'},
     {at:[-1.35,-.9],t:'Corona',f:'The Sun\'s thin outer air. Strangely it is over 1,000,000 °C, much hotter than the surface. You can see it in a total eclipse.'},
-    {at:[1.45,.55],t:'Earth (to scale)',f:'This is how big the Earth is next to the Sun. 109 Earths fit across it.'}];
+    {at:[.62,-1.22],t:'Earth (to scale)',f:'This is how big the Earth is next to the Sun. 109 Earths fit across it.'}];
     if(st.cut)L.push({at:[.08,-.08],t:'Core',f:'The middle, about 15 million °C. Here hydrogen squeezes into helium and makes the Sun\'s energy.'},
       {at:[.33,-.33],t:'Radiative zone',f:'Light bounces around here for over 100,000 years before it gets out.'},
       {at:[.6,-.6],t:'Convective zone',f:'Hot gas rises, cools and sinks again, like soup boiling in a pan.'});
@@ -40,8 +40,8 @@ MG.station({id:'sun',obj:'sun',icon:'☀️',unit:R,span:3.4,bg:'space',
     L.guess(el,{q:'How many Earths could line up across the middle of the Sun?',min:1,max:1000,log:true,value:10,fmt:v=>Math.round(v).toLocaleString('en-US'),answer:109,answerText:'109 Earths',
       explain:'Now fill the row with the slider below and count them.'});
     const sl=L.slider(el,{label:'Earths in the row',min:0,max:115,step:1,value:st.row,fmt:v=>v>=109?v+' — full!':String(v),oninput:v=>{st.row=v}});
-    L.button(el,'▶ Fill it for me',()=>{let n=0;const id=setInterval(()=>{n+=2;sl.set(Math.min(109,n));if(n>=109)clearInterval(id)},40)});
-    L.button(el,'Clear',()=>sl.set(0)).className='xbtn ghost';
+    let fill=0;L.button(el,'▶ Fill it for me',()=>{clearInterval(fill);let n=0;fill=setInterval(()=>{n+=2;sl.set(Math.min(109,n));if(n>=109)clearInterval(fill)},40)});
+    L.button(el,'Clear',()=>{clearInterval(fill);sl.set(0)}).className='xbtn ghost';
     L.h(el,'Inside, not just across');
     L.guess(el,{q:'How many Earths could you pour <i>inside</i> the Sun (if you squashed them to fill the gaps)?',min:10,max:1e8,log:true,value:1000,fmt:v=>L.times(v),answer:1.3e6,answerText:'about 1.3 million',
       explain:'109 across, 109 up and 109 deep: 109 × 109 × 109 is about 1.3 million.'});

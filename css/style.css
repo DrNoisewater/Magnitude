@@ -14,23 +14,25 @@ a{color:var(--acc)}
 .ib{margin-left:auto;width:34px;height:34px;border-radius:50%;border:1px solid var(--line);background:transparent;font-size:17px}
 
 /* scale ladder */
-#ladder{grid-area:ladder;overflow-y:auto;padding:8px 6px 20px;border-right:1px solid var(--line);background:linear-gradient(#070a18,#0a0d1f)}
+#ladder{grid-area:ladder;position:relative;isolation:isolate;overflow-y:auto;padding:8px 6px 20px;border-right:1px solid var(--line);background:linear-gradient(#070a18,#0a0d1f)}
 #ladder button{display:grid;grid-template-columns:28px 1fr auto;align-items:center;gap:6px;width:100%;text-align:left;padding:7px 8px;margin:1px 0;border:0;border-radius:10px;background:transparent;font-size:14px;font-weight:700;position:relative}
 #ladder button::before{content:"";position:absolute;left:21px;top:-2px;bottom:-2px;width:2px;background:rgba(127,224,255,.12);z-index:-1}
-#ladder button:hover{background:rgba(127,224,255,.08)}
+@media(hover:hover){#ladder button:hover{background:rgba(127,224,255,.08)}}
 #ladder button[aria-current=true]{background:rgba(255,210,122,.16);box-shadow:inset 3px 0 0 var(--sun)}
 #ladder .li{font-size:19px;text-align:center}
 #ladder .ln{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#ladder .ls{display:none}
 #ladder .lp{font-size:12px;color:var(--dim);font-weight:600}
 
 /* stage */
-#stage{grid-area:stage;position:relative;overflow:hidden;background:#000;transition:opacity .09s}
+#stage{grid-area:stage;position:relative;overflow:hidden;background:#000}
 #stage.cut #cv{animation:cut .18s ease}
 @keyframes cut{0%{opacity:0}100%{opacity:1}}
 #cv{position:absolute;inset:0;width:100%;height:100%;display:block;touch-action:none;cursor:grab}
 .chip{position:absolute;left:50%;top:10px;transform:translateX(-50%);padding:5px 14px;border-radius:999px;background:rgba(8,12,30,.78);border:1px solid var(--line);font-weight:800;font-size:15px;pointer-events:none;white-space:nowrap}
 #stagehud{position:absolute;left:10px;bottom:56px;display:flex;flex-direction:column;gap:1px;font-size:13px;color:#dfe6ff;text-shadow:0 1px 3px #000;pointer-events:none}
 #stagehud #vw{font-weight:800}
+#scap{color:var(--sun);font-weight:800;white-space:pre-line;max-width:min(520px,calc(100vw - 30px))}
 #gridnote{color:var(--dim)}
 #ruler{position:absolute;left:0;top:0;height:44px;min-width:40px;cursor:move;touch-action:none;user-select:none}
 #ruler i{position:absolute;left:0;right:0;top:0;height:22px;border-radius:3px;background:
@@ -83,6 +85,11 @@ a{color:var(--acc)}
 #nblist{list-style:none;padding:0;margin:8px 0}
 #nblist li{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:8px 10px;margin:6px 0;font-size:14px}
 .nbst{display:block;font-size:12px;color:var(--dim);font-weight:700}
+#nblist li.nbempty{background:none;border:0;padding:0;color:var(--dim)}
+table.mini{border-collapse:collapse;width:100%;font-size:14px;margin:6px 0 10px}
+table.mini th{text-align:left;color:var(--dim);font-weight:700;font-size:12px;padding:2px 4px}
+table.mini td{padding:3px 4px;border-top:1px solid var(--line)}
+table.mini td:not(:first-child),table.mini th:not(:first-child){text-align:right}
 
 dialog{max-width:min(560px,92vw);background:#0d1330;color:var(--ink);border:1px solid var(--line);border-radius:18px;padding:14px 18px}
 dialog::backdrop{background:rgba(0,0,0,.6)}
@@ -98,14 +105,18 @@ dialog::backdrop{background:rgba(0,0,0,.6)}
   body{grid-template-columns:1fr;grid-template-rows:44px auto 56vh 1fr;grid-template-areas:"top" "ladder" "stage" "panel";height:auto;min-height:100dvh;overflow:auto}
   #top{height:44px}
   #ladder{display:flex;overflow-x:auto;overflow-y:hidden;padding:6px;border-right:0;border-bottom:1px solid var(--line);scroll-snap-type:x proximity}
-  #ladder button{display:flex;flex-direction:column;gap:0;width:auto;min-width:74px;padding:4px 6px;scroll-snap-align:center;text-align:center;font-size:11px}
+  #ladder button{display:flex;flex-direction:column;align-items:center;gap:0;flex:0 0 auto;width:78px;padding:4px 4px;scroll-snap-align:center;text-align:center;font-size:11px}
   #ladder button::before{display:none}
   #ladder button[aria-current=true]{box-shadow:inset 0 -3px 0 var(--sun)}
-  #ladder .ln{max-width:84px}
+  #ladder .ln{display:none}
+  #ladder .ls{display:block;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
   #ladder .lp{font-size:10px}
   #panel{border-left:0;overflow:visible}
   [role=tabpanel]{overflow:visible}
   #stagehud{bottom:54px;font-size:12px}
+  /* a tapped label's answer comes first, so it shows without scrolling */
+  #p-learn:not([hidden]){display:flex;flex-direction:column}
+  #labelfact{order:-1}
   #zlabel{display:none}
 }
 @media(prefers-reduced-motion:reduce){#stage.cut #cv{animation:none}}

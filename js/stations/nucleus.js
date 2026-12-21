@@ -17,15 +17,15 @@ const S=MG.station({id:'nucleus',obj:'nucleus',icon:'⚛️',unit:1e-15,span:8.5
     for(const a of st.pts)D.ball(c,x+a.x*u,y+a.y*u,u*NR,a.p?'#ff5a5a':'#6aa0ff');
     c.setLineDash([5,5]);c.strokeStyle='rgba(255,255,255,.45)';c.lineWidth=1.5;D.circle(c,x,y,u*rad(12));c.stroke();c.setLineDash([]);
     D.text(c,'dashed circle = a carbon nucleus',x,y-u*rad(12)-12,12,'rgba(255,255,255,.7)');
-    D.arrow(c,x,y+u*R+18,x-u*R,y+u*R+18,'#ffd9a8',1.5,6);D.arrow(c,x,y+u*R+18,x+u*R,y+u*R+18,'#ffd9a8',1.5,6);
-    D.text(c,EL[st.el][0]+': about '+(2*R).toFixed(1)+' fm across',x,y+u*R+36,14,'#ffd9a8')},
+    const g=v.W<600?10:18,ay=y+u*R+g;D.arrow(c,x,ay,x-u*R,ay,'#ffd9a8',1.5,6);D.arrow(c,x,ay,x+u*R,ay,'#ffd9a8',1.5,6);
+    D.text(c,EL[st.el][0]+': about '+(2*R).toFixed(1)+' fm across',x,ay+(v.W<600?14:18),v.W<600?12:14,'#ffd9a8')},
   labels:v=>{const st=v.st,pts=st.pts,pr=[...pts].reverse().find(a=>a.p),ne=[...pts].reverse().find(a=>!a.p),R=rad(pts.length),rr=Math.max(...pts.map(a=>Math.hypot(a.x,a.y)))+NR*.4,L=[];
     if(pr)L.push({at:[pr.x,pr.y],t:'Proton',f:'Positive charge. How many protons there are decides which element it is.',side:'l'});
     if(ne)L.push({at:[ne.x,ne.y],t:'Neutron',f:'No charge. It acts like glue between the protons, so they do not push each other apart.',side:'r'});
     else L.push({at:[0,R*.55],t:'No neutrons!',f:'Normal hydrogen is the only atom with no neutrons at all.',side:'r'});
     L.push({at:[rr*.55,-rr*.7],t:'The nucleus',f:'Almost all of an atom\'s weight sits in this tiny ball, which is about 100,000 times smaller than the atom.',side:'r'});
-    if(pts.length>1){const a=pts[pts.length-1],b=pts.slice(0,-1).sort((p,q)=>Math.hypot(p.x-a.x,p.y-a.y,p.z-a.z)-Math.hypot(q.x-a.x,q.y-a.y,q.z-a.z))[0];
-      L.push({at:[(a.x+b.x)/2,(a.y+b.y)/2],t:'Strong force',f:'The strongest force in nature. It grabs the particles and holds them together, only when they touch.',side:'l'})}
+    if(pts.length>1){if(!st.sf||st.sf.pts!==pts){const a=pts[pts.length-1];let b=null,bd=1e9;for(const p of pts)if(p!==a){const d=Math.hypot(p.x-a.x,p.y-a.y,p.z-a.z);if(d<bd){bd=d;b=p}}st.sf={pts,a,b}}
+      const{a,b}=st.sf;L.push({at:[(a.x+b.x)/2,(a.y+b.y)/2],t:'Strong force',f:'The strongest force in nature. It grabs the particles and holds them together, only when they touch.',side:'l'})}
     return L},
   exp(el,L,st){L.h(el,'Build a nucleus');
     L.select(el,'Pick an element',Object.entries(EL).map(([k,[n,p,nn]])=>[k,`${n} (${k}): ${p} protons, ${nn} neutrons`]),st.el,k=>{st.el=k;st.pts=pack(k);S.span=Math.max(6,3.1*rad(EL[k][1]+EL[k][2]))});

@@ -4,7 +4,7 @@
 const MG=window.MG,D=MG.draw,TAU=Math.PI*2;
 const PROPER=/^(Earth|Mars|Jupiter|Saturn|Betelgeuse|Mount Everest|Laniakea|You$|DNA)/,PLURAL=new Set(['fingers','ridges','skincells','redcells','bacteria']);
 const lower=s=>s==='You'?'you':PROPER.test(s)?s:s[0].toLowerCase()+s.slice(1),cap=s=>s[0].toUpperCase()+s.slice(1);
-const S=MG.station({id:'bench',order:'end',name:'Comparison Bench',icon:'⚖️',pow:0,span:2.6,bg:'paper',sizeText:'Any two things, side by side, to scale',
+const S=MG.station({id:'bench',order:'end',name:'Comparison Bench',short:'Bench',icon:'⚖️',pow:0,span:2.6,bg:'paper',sizeText:'Any two things, side by side, to scale',
   kid:'Pick any two things from the lab. They sit next to each other at their true sizes, on a measuring tape.',
   init(st){st.a='earth';st.b='moon'},
   pair(st){const a=MG.byId[st.a],b=MG.byId[st.b];return a.size>=b.size?[a,b]:[b,a]},
@@ -22,10 +22,11 @@ const S=MG.station({id:'bench',order:'end',name:'Comparison Bench',icon:'⚖️'
     const left=bx-bw/2,right=Math.max(bx+bw/2,sx+sw/2),ty=by+Math.max(bh,sh)/2+26;if(ty<v.H-20){
       c.fillStyle='#f4d36b';c.fillRect(left,ty,right-left,16);const step=MG.lab.niceLen((right-left)/6*v.mpp),sp=step/v.mpp;
       c.fillStyle='#3a2a00';c.font='700 10px Nunito,system-ui,sans-serif';c.textAlign='left';c.textBaseline='top';
-      for(let i=0,x=left;x<=right+.5;i++,x+=sp){c.fillRect(x,ty,1.2,i%1?6:10);if(x+60<right||i===0)c.fillText(i?MG.fmt(step*i):'0',x+3,ty+5)}}},
+      let free=-1e9;for(let i=0,x=left;x<=right+.5;i++,x+=sp){c.fillRect(x,ty,1.2,10);const s=i?MG.fmt(step*i):'0',w=c.measureText(s).width;
+        if(x+3>=free&&x+3+w<=right-2){c.fillText(s,x+3,ty+5);free=x+3+w+8}}}},   // numbers never run into each other
   labels(v){const st=v.st,[big,small]=S.pair(st);return[{at:[-.3,-Math.min(.35,big.h/big.w/2*.7)],t:big.name,f:MG.fmt(big.size)+(big.note?' '+big.note:'')+'.',side:'l'},
     {at:[(st.sx-v.ox)/v.s,(st.sy-v.oy)/v.s],t:(st.tiny?'This dot is ':'')+lower(small.name),f:MG.fmt(small.size)+(small.note?' '+small.note:'')+'.',side:'r'}]},
-  exp(el,L,st){const opts=MG.OBJECTS.filter(o=>o.look!=='mark'&&o.look!=='span').map(o=>[o.id,o.name]);L.h(el,'Pick two things');let out,gq,show;
+  exp(el,L,st){const opts=MG.OBJECTS.map(o=>[o.id,o.name]);L.h(el,'Pick two things');let out,gq,show;
     const sa=L.select(el,'First',opts,st.a,v=>{st.a=v;upd()}),sb=L.select(el,'Second',opts,st.b,v=>{st.b=v;upd()});
     L.button(el,'⇄ Swap',()=>{[st.a,st.b]=[st.b,st.a];sa.value=st.a;sb.value=st.b;upd()}).className='xbtn ghost';
     gq=document.createElement('div');el.appendChild(gq);show=L.button(el,'Just tell me',()=>{out.hidden=false;show.hidden=true});show.className='xbtn ghost';out=document.createElement('div');el.appendChild(out);

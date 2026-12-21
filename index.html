@@ -3,12 +3,16 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#070a18">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22%3E%3Ctext y=%22.9em%22 font-size=%2290%22%3E%F0%9F%93%8F%3C/text%3E%3C/svg%3E">
 <title>Magnitude size lab</title>
 <meta name="claude:search" content="Magnitude size lab: an interactive science lab about the sizes of everything, from the observable universe down to the Planck length. One station at a time with big labelled diagrams, a ruler and measuring tools, guess-then-test experiments, a notebook of your guesses, real 3D planets and kid-friendly explanations.">
 <meta name="description" content="A hands-on size lab: visit stations from the whole universe down to quarks, read labelled diagrams, measure with a ruler, guess and then test, and keep a notebook of what you find.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;700;800;900&display=swap">
+<!-- the font must not hold up the first picture: it switches on when it arrives -->
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;700;800;900&display=swap" media="print" onload="this.media='all'">
+<noscript><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;700;800;900&display=swap"></noscript>
 <link rel="stylesheet" href="css/style.css">
 </head>
 <body>
@@ -22,7 +26,7 @@
 <main id="stage">
   <canvas id="cv" aria-label="The station's labelled diagram. Drag to move, pinch or scroll to zoom a little, tap a label to learn about it."></canvas>
   <div id="sname" class="chip"></div>
-  <div id="stagehud"><span id="vw"></span><span id="you"></span><span id="gridnote"></span></div>
+  <div id="stagehud" aria-live="off"><span id="scap" hidden></span><span id="vw"></span><span id="you"></span><span id="gridnote"></span></div>
   <div id="ruler" role="img" aria-label="Ruler"><i></i><span id="rulertxt"></span><b id="rulerend" title="Drag to change the length" aria-hidden="true"></b></div>
   <div id="zoombar">
     <button id="zout" aria-label="Zoom out">−</button>
@@ -35,12 +39,12 @@
 <aside id="panel">
   <div class="stepper"><button id="prev"></button><button id="next"></button></div>
   <div role="tablist" class="tabs">
-    <button role="tab" id="tab-learn" aria-selected="true">Learn</button>
-    <button role="tab" id="tab-tools" aria-selected="false">Tools</button>
-    <button role="tab" id="tab-exp" aria-selected="false">Experiment</button>
-    <button role="tab" id="tab-notebook" aria-selected="false">Notebook <span id="nbcount"></span></button>
+    <button role="tab" id="tab-learn" aria-controls="p-learn" aria-selected="true">Learn</button>
+    <button role="tab" id="tab-tools" aria-controls="p-tools" aria-selected="false">Tools</button>
+    <button role="tab" id="tab-exp" aria-controls="p-exp" aria-selected="false">Experiment</button>
+    <button role="tab" id="tab-notebook" aria-controls="p-notebook" aria-selected="false">Notebook <span id="nbcount"></span></button>
   </div>
-  <section id="p-learn" role="tabpanel">
+  <section id="p-learn" role="tabpanel" aria-labelledby="tab-learn">
     <h2 id="nm"></h2>
     <div id="sz"></div>
     <p id="kid"></p>
@@ -50,18 +54,20 @@
     <button id="morebtn" class="xbtn ghost" aria-expanded="false">More facts</button>
     <p id="fact" hidden></p>
   </section>
-  <section id="p-tools" role="tabpanel" hidden>
+  <section id="p-tools" role="tabpanel" aria-labelledby="tab-tools" hidden>
+    <p id="freenote" class="labelfact" hidden>This station is a diagram, not a true-size picture, so the ruler and measuring tools are switched off here.</p>
     <label class="xt"><input type="checkbox" id="t-ruler" checked> 📏 Ruler</label>
     <p class="dim">Drag the ruler anywhere. Drag its right end to make it longer or shorter: it snaps to a friendly length.</p>
     <label class="xt"><input type="checkbox" id="t-measure"> 📐 Measure between two points</label>
     <p class="dim">Turn it on, then tap two places on the picture.</p>
     <p class="dim">🧍 The line under the picture always tells you how many of <b>you</b> would fit across the view.</p>
     <p class="dim">🔍 Zoom with the slider, the mouse wheel or two fingers. Double-tap to reset.</p>
+    <p class="dim">⌨️ Keys: <b>J</b> / <b>K</b> (or Page Down / Page Up) for the next or previous station, <b>+</b> and <b>−</b> to zoom, <b>0</b> to reset.</p>
   </section>
-  <section id="p-exp" role="tabpanel" hidden></section>
-  <section id="p-notebook" role="tabpanel" hidden>
+  <section id="p-exp" role="tabpanel" aria-labelledby="tab-exp" hidden></section>
+  <section id="p-notebook" role="tabpanel" aria-labelledby="tab-notebook" hidden>
     <p class="dim">Every guess you test is written down here, on this device only.</p>
-    <ul id="nblist"></ul>
+    <ul id="nblist" aria-live="polite"></ul>
     <button id="nbclear" class="xbtn ghost">Clear notebook</button>
   </section>
 </aside>

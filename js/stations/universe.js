@@ -17,7 +17,7 @@ MG.station({id:'universe',obj:'universe',icon:'🌌',unit:9.46e24,span:130,bg:'s
       c.strokeStyle='rgba(230,235,255,.45)';c.lineWidth=1;c.stroke()}
     for(const[a,b,s]of N){const[px,py]=v.P(a,b);D.glow(c,px,py,v.s*(1.2+s*1.6),'rgba(255,235,200,.9)','rgba(255,200,140,0)')}
     c.setLineDash([8,6]);c.strokeStyle='rgba(255,255,255,.55)';c.lineWidth=1.5;D.circle(c,x,y,r);c.stroke();c.setLineDash([]);
-    if(st.gly>0){const rr=v.L(st.gly);c.strokeStyle='rgba(255,220,90,'+(.75+.25*Math.sin(t*4))+')';c.lineWidth=3;D.circle(c,x,y,rr);c.stroke();D.glow(c,x,y,rr,'rgba(255,220,90,.0)','rgba(255,220,90,0)');
+    if(st.gly>0){const rr=v.L(st.gly);c.strokeStyle='rgba(255,220,90,'+(.75+.25*Math.sin(t*4))+')';c.lineWidth=3;D.circle(c,x,y,rr);c.stroke();
       D.text(c,'light has gone '+dl(st.gly),x,y+rr+18,14,'#ffe27a','center',900)}
     D.glow(c,x,y,v.s*4,'rgba(255,255,255,.9)','rgba(120,170,255,0)');c.fillStyle='#fff';D.circle(c,x,y,3);c.fill()},
   labels(v){const n=N.slice().sort((a,b)=>b[2]-a[2])[0],m=N.find(q=>q[0]>8&&q[0]<30&&q[1]>0&&q[1]<30)||N[3];
