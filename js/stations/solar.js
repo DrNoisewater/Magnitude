@@ -11,7 +11,11 @@ const P=[['Mercury',.387,87.97,'#b5a99a',3,.3,'The smallest planet and the close
 ['Neptune',30.07,60190,'#4a6fe0',6,.2,'The farthest planet. One year here is 165 Earth years.']];
 const pos=(p,day)=>{const a=p[5]+TAU*day/p[2];return[p[1]*Math.cos(a),p[1]*Math.sin(a)]};
 const lm=p=>(p[1]*LM).toFixed(p[1]<2?1:0);
+const light=p=>p[1]*LM<60?lm(p)+' minutes':(p[1]*LM/60).toFixed(1)+' hours',year=p=>p[2]<400?Math.round(p[2])+' days':(p[2]/365.25).toFixed(p[2]<3650?1:0)+' years';
 MG.station({id:'solar',obj:'solar',icon:'🪐',unit:1.496e11,span:68,bg:'space',
+  learn:'<p>How far each planet is from the Sun, how long sunlight takes to get there, and how long one trip round the Sun (a year) takes:</p>'+
+    '<table class="mini"><tr><th>Planet</th><th>From the Sun</th><th>Sunlight takes</th><th>One year</th></tr>'+P.map(p=>`<tr><td>${p[0]}</td><td>${p[1]} AU</td><td>${light(p)}</td><td>${year(p)}</td></tr>`).join('')+'</table>'+
+    '<p class="dim">1 AU is the distance from the Earth to the Sun: about 150 million km.</p>',
   init(st){st.day=0;st.speed=30;st.inner=false},
   draw(v){const{c,st}=v;st.day+=st.speed*v.dt;const k=st.inner?8:1,[x,y]=v.P(0,0);
     for(const p of P){const r=v.L(p[1]*k);c.strokeStyle='rgba(255,255,255,.28)';c.lineWidth=1;D.circle(c,x,y,r);c.stroke()}
@@ -19,12 +23,14 @@ MG.station({id:'solar',obj:'solar',icon:'🪐',unit:1.496e11,span:68,bg:'space',
     for(const p of P){const[a,b]=pos(p,st.day),[px,py]=v.P(a*k,b*k),r=p[4]*(st.inner?1.4:1),id=p[0].toLowerCase();
       if(MG.planet&&MG.planet.has(id))MG.planet.draw(c,id,px,py,r);else D.ball(c,px,py,r,p[3]);
       if(p[0]==='Saturn'){c.strokeStyle='rgba(230,210,150,.8)';c.lineWidth=1.5;c.beginPath();c.ellipse(px,py,r*1.8,r*.6,-.3,0,TAU);c.stroke()}}
-    const d=new Date(Date.UTC(2026,0,1)+st.day*864e5),yrs=d.getUTCFullYear();
-    D.text(c,'Date: '+(isFinite(+d)?d.toISOString().slice(0,10):'far future'),12,160,14,'#ffe27a','left',900);
-    P.forEach((p,i)=>D.text(c,p[0]+'  '+lm(p)+' light-min',12,178+i*13,10.5,p[3],'left',700));
-    D.text(c,'Planets are drawn MUCH bigger than real, or you could not see them.',v.W-12,58,12,'#ffffff','right',700)},
+},
+  caption(v){const d=new Date(Date.UTC(2026,0,1)+v.st.day*864e5);return'Date: '+(isFinite(+d)&&d.getUTCFullYear()<1e4?d.toISOString().slice(0,10):'far future')+'\nPlanets are drawn far bigger than real, so you can see them.'},
   labels(v){const st=v.st,k=st.inner?8:1,hw=v.W/v.s/2*.92,hh=v.H/v.s/2*.9,L=[{at:[0,0],t:'Sun',f:'Our star. Light takes 8.3 minutes to get from here to Earth.',side:'l'}];
-    for(const p of P){const[a,b]=pos(p,st.day);if(Math.abs(a*k)<hw&&Math.abs(b*k)<hh)L.push({at:[a*k,b*k],t:p[0]+' · '+lm(p)+' light-min',f:p[6]+' Its orbit is '+p[1]+' AU from the Sun.',side:a<0?'l':'r'})}
+    // planets whose orbits are too small to tell apart share one callout instead of a pile of them
+    const tiny=P.filter(p=>v.L(p[1]*k)<20);
+    for(const p of P){if(tiny.includes(p))continue;const[a,b]=pos(p,st.day);if(Math.abs(a*k)<hw&&Math.abs(b*k)<hh)L.push({at:[a*k,b*k],t:p[0]+' · '+lm(p)+' light-min',f:p[6]+' Its orbit is '+p[1]+' AU from the Sun.',side:a<0?'l':'r'})}
+    if(tiny.length){const p=tiny[tiny.length-1],[a,b]=pos(p,st.day),names=tiny.map(q=>q[0]);
+      L.push({at:[a*k,b*k],t:tiny.length>1?names.length+' planets, too close to see':p[0]+' (too close to see)',f:names.join(', ').replace(/, ([^,]*)$/,' and $1')+(tiny.length>1?' are':' is')+' packed so close to the Sun at this size that you cannot tell them apart. Zoom in, or tick "Zoom in on the inner planets" in the Experiment tab.',side:a<0?'l':'r'})}
     return L},
   exp(el,L,st){L.h(el,'Fly the planets');
     L.guess(el,{q:'Sunlight takes how many minutes to reach the Earth?',min:1,max:100,log:true,value:3,fmt:v=>Math.round(v*10)/10+' minutes',answer:8.3,answerText:'8.3 minutes',explain:'Neptune is 250 light-minutes away: over four hours!'});

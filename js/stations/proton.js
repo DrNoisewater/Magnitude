@@ -17,8 +17,11 @@ MG.station({id:'proton',obj:'proton',icon:'🔴',unit:1e-15,span:3.3,bg:'space',
     Q.forEach((q,i)=>{D.glow(c,p[i][0],p[i][1],u*.2,q.col,'rgba(0,0,0,0)');D.ball(c,p[i][0],p[i][1],u*.11,q.col);D.text(c,q.n,p[i][0],p[i][1],Math.max(11,u*.1),'#fff','center',900)});
     // mass pie: quarks' own mass is only about 1%
     const[px,py]=v.P(0,1.0),pr=u*.2;c.fillStyle='#ffb347';D.circle(c,px,py,pr);c.fill();c.fillStyle='#4ade6a';c.beginPath();c.moveTo(px,py);c.arc(px,py,pr,-Math.PI/2,-Math.PI/2+TAU*.012);c.closePath();c.fill();
-    c.strokeStyle='#fff';c.lineWidth=1.5;D.circle(c,px,py,pr);c.stroke();c.strokeStyle='#4ade6a';c.lineWidth=2;c.beginPath();c.moveTo(px,py-pr);c.lineTo(px+u*.28,py-pr-u*.12);c.stroke();
-    D.text(c,'1% = the quarks\' own mass',px+u*.3,py-pr-u*.12,13,'#4ade6a','left',800);D.text(c,'99% energy: movement + gluons',px-pr-8,py+4,13,'#ffb347','right',800);D.text(c,'Where a proton\'s mass comes from',px,py+pr+14,12,'rgba(255,255,255,.75)')},
+    c.strokeStyle='#fff';c.lineWidth=1.5;D.circle(c,px,py,pr);c.stroke();
+    if(v.W<600){// phone: both captions to the right of the pie so nothing runs off the edge
+      D.text(c,'Where a proton\'s mass comes from',px,py-pr-12,11,'rgba(255,255,255,.75)');D.text(c,'1% = the quarks\' own mass',px+pr+10,py-8,11,'#4ade6a','left',800);D.text(c,'99% = energy',px+pr+10,py+8,11,'#ffb347','left',800)}
+    else{c.strokeStyle='#4ade6a';c.lineWidth=2;c.beginPath();c.moveTo(px,py-pr);c.lineTo(px+u*.28,py-pr-u*.12);c.stroke();
+      D.text(c,'1% = the quarks\' own mass',px+u*.3,py-pr-u*.12,13,'#4ade6a','left',800);D.text(c,'99% energy: movement + gluons',px-pr-8,py+4,13,'#ffb347','right',800);D.text(c,'Where a proton\'s mass comes from',px,py+pr+14,12,'rgba(255,255,255,.75)')}},
   labels:v=>{const p=pos(v.t),G=(i,j)=>[(p[i][0]+p[j][0])/2,(p[i][1]+p[j][1])/2];return[
     {at:p[0],t:'Up quark (red charge)',f:'One of the 3 smallest known building blocks inside a proton. Its "colour charge" is nothing to do with real colours.',side:'l'},
     {at:p[1],t:'Up quark (green charge)',f:'Two up quarks and one down quark make a proton. The three colour charges (red, green, blue) always add up to "no colour", like colours of light make white.',side:'r'},

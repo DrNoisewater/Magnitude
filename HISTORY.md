@@ -1,5 +1,17 @@
 # History (searched, not read)
 
+## Polish pass 2026-12-21
+- Speed: art.js textures lazy (were ~1 s of work before first paint); photos and planet maps on demand; DOM readouts
+  cached; planets off screen skipped; font stylesheet no longer render-blocking; nucleus label no per-frame sort.
+- Fixes: "0.8 times taller" wording; huge numbers now "10²⁷ … (a 1 with 27 zeros!)"; ruler/grid snap to round numbers in
+  the unit shown; Planck station marked scaleFree; ruler stuck after a cancelled touch; Ctrl/Cmd shortcuts no longer
+  zoom the canvas; ant size slider kept between visits; sun "Fill it" double timers; phone station change no longer
+  scrolls the page; notebook count after clearing; bench tape numbers overlapping; Everest hidden under the readouts;
+  sun's to-scale Earth hidden under its label; solar legend/notice overlapping (now caption + Learn table; inner planets
+  share one callout); proton pie captions cut off on phone; phone ladder short names; credits close on backdrop click.
+- Removed: old zoom-app leftovers (span/mark objects and drawers, overlay text path, `in/at/vs/fade/norow/ends` fields).
+- Stale text fixed: universe fact (Hubble photo), Earth fact (DSCOVR photo), whale 17 vs 18 people.
+
 ## v2 zoom app (removed 2026-12-18)
 ### Decisions (old zoom layout)
 - Layout: objects sorted by size; each is either placed **beside** the previous one or **inside** a container (`in`/`at` in data.js). Positions are only ever summed between neighbours (`d[k]` offsets), so 60 powers of ten never sit in one float.

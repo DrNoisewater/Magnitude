@@ -14,9 +14,8 @@ MG.station({id:'ant',obj:'ant',icon:'🐜',unit:1e-3,span:9,bg:'micro',
     c.lineWidth=.06;for(const sd of[-1,1]){c.beginPath();c.moveTo(2.6,sd*.2);c.quadraticCurveTo(3.25,sd*.1,3.2,sd*.02);c.stroke()}
     const seg=(px,rx,ry)=>{const g=c.createRadialGradient(px-rx*.3,-ry*.4,0,px,0,rx);g.addColorStop(0,'#8a5230');g.addColorStop(.5,'#3a2216');g.addColorStop(1,'#140a06');c.fillStyle=g;c.beginPath();c.ellipse(px,0,rx,ry,0,0,TAU);c.fill()};
     seg(-1.9,1.4,.95);seg(-.45,.5,.2);seg(.4,.85,.5);seg(2,.65,.55);c.restore();
-    if(st.h<.05){const hu=st.h*1000,ph=v.L(hu),[hx,hy]=v.P(-6.4,3.5);MG.art.human(c,hx,hy-ph/2+0,ph,ph,t)}
-    else D.text(c,'⬆ you are taller than this whole picture!',v.W/2,150,16,'#ffe27a','center',900);
-    D.text(c,'Your height: '+hum(st.h)+(st.h<=.0051?'  — you are now ant-sized!':''),v.W/2,175,16,st.h<=.0051?'#8dff9a':'#fff','center',900)},
+    if(st.h<.05){const hu=st.h*1000,ph=v.L(hu),[hx,hy]=v.P(-6.4,3.5);MG.art.human(c,hx,hy-ph/2+0,ph,ph,t)}},
+  caption(v){const h=v.st.h;return'Your height: '+hum(h)+(h<=.0051?' — you are now ant-sized!':h>v.H*v.mpp?' — taller than this whole picture!':'')},
   labels(v){const q=(px,py)=>{const co=Math.cos(A),si=Math.sin(A);return[px*co-py*si,px*si+py*co]};
     return[{at:q(2,.15),t:'Head',f:'Has the eyes, mouth and feelers.',side:'r'},
     {at:q(3.55,.85),t:'Antennae',f:'Feelers for smelling, touching and tasting the air.',side:'r'},
@@ -28,6 +27,7 @@ MG.station({id:'ant',obj:'ant',icon:'🐜',unit:1e-3,span:9,bg:'micro',
   exp(el,L,st){L.h(el,'Shrink yourself!');
     L.guess(el,{q:'How many times smaller than you is a 5 mm ant?',min:10,max:100000,log:true,value:50,fmt:v=>Math.round(v).toLocaleString('en-US')+' times',answer:340,answerText:'about 340 times',explain:'1.7 m ÷ 5 mm is about 340. You would fit on a grain... of rice, almost!'});
     const f=v=>10**(Math.log10(.005)+v*(Math.log10(1.7)-Math.log10(.005)));
-    L.slider(el,{label:'How big are you?',min:0,max:1,step:.005,value:1,fmt:v=>hum(f(v)),oninput:v=>{st.h=f(v)}});
+    const back=h=>(Math.log10(h)-Math.log10(.005))/(Math.log10(1.7)-Math.log10(.005));
+    L.slider(el,{label:'How big are you?',min:0,max:1,step:.005,value:back(st.h),fmt:v=>hum(f(v)),oninput:v=>{st.h=f(v)}});
     L.note(el,'Slide left to shrink until you are as small as the ant.')}});
 })();

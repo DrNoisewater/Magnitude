@@ -2,10 +2,12 @@
 (function(){
 const MG=window.MG,D=MG.draw,TAU=Math.PI*2;
 const PR=[[-18,.5],[-14,2.5],[-10,4.2],[-7,5.364],[-5,6.5],[-3,7.8],[-1,8.5],[0,8.849],[1.3,8.3],[3,7.6],[5,6.4],[8,5],[12,3],[18,.8]];
+// sea level sits a fixed distance above the bottom edge, clear of the readouts and the zoom bar
+const base=v=>(v.H/2-120)/v.s;
 const alt=x=>{for(let i=1;i<PR.length;i++)if(x<=PR[i][0]){const a=PR[i-1],b=PR[i],f=(x-a[0])/(b[0]-a[0]);return a[1]+f*(b[1]-a[1])}return .8};
 MG.station({id:'everest',obj:'everest',icon:'🏔️',unit:1000,span:34,bg:'sky',
   init(st){st.n=0},
-  draw(v){const{c,st}=v,y0=v.H/v.s/2-2.5,Y=h=>v.P(0,y0-h)[1],[x0]=v.P(-17,0),[x1]=v.P(17,0),W=v.W;
+  draw(v){const{c,st}=v,y0=base(v),Y=h=>v.P(0,y0-h)[1],[x0]=v.P(-17,0),[x1]=v.P(17,0),W=v.W;
     const band=(h0,h1,col)=>{c.fillStyle=col;c.fillRect(0,Y(h1),W,Y(h0)-Y(h1))};
     band(0,12,'rgba(120,180,240,.25)');band(12,60,'rgba(30,50,120,.35)');band(15,35,'rgba(120,70,200,.28)');
     c.setLineDash([6,5]);c.strokeStyle='rgba(255,255,255,.6)';c.lineWidth=1.5;for(const h of[12,8,11]){c.strokeStyle=h===8?'rgba(255,90,90,.9)':h===11?'rgba(255,255,255,.35)':'rgba(255,255,255,.7)';c.beginPath();c.moveTo(0,Y(h));c.lineTo(W,Y(h));c.stroke()}c.setLineDash([]);
@@ -20,7 +22,7 @@ MG.station({id:'everest',obj:'everest',icon:'🏔️',unit:1000,span:34,bg:'sky'
     if(st.n>0){const[px]=v.P(12,0),h=st.n*.0017,seg=v.L(.0017);c.fillStyle='#ff8a6a';c.fillRect(px-4,Y(h),8,Y(0)-Y(h));
       if(seg>=3){c.fillStyle='#ffd0a8';for(let i=0;i<st.n;i+=2)c.fillRect(px-4,Y((i+1)*.0017),8,seg)}
       D.text(c,Math.round(st.n).toLocaleString('en-US')+' people = '+h.toFixed(2)+' km',px-12,Y(h)-8,13,'#fff','right',900)}},
-  labels(v){const y0=v.H/v.s/2-2.5,A=h=>y0-h;
+  labels(v){const y0=base(v),A=h=>y0-h;
     return[{at:[0,A(8.849)],t:'Summit: 8,849 m',f:'The highest point on Earth above sea level.',side:'r'},
     {at:[-7,A(5.364)],t:'Base camp: 5,364 m',f:'Climbers rest here for weeks so their bodies get used to thin air.',side:'l'},
     {at:[-9,A(8)],t:'Death zone: above 8,000 m',f:'There is so little oxygen that a body cannot stay healthy for long.',side:'l'},

@@ -74,15 +74,25 @@ let P=null;
 try{
   const pc=document.createElement('canvas');pc.width=pc.height=512;
   const gl=pc.getContext('webgl2',{premultipliedAlpha:true,alpha:true,antialias:false});if(!gl)throw 0;
-  const pr=prog(gl,PFS);quad(gl);gl.useProgram(pr.p);
-  gl.uniform1i(pr.u.tDay,0);gl.uniform1i(pr.u.tNight,1);gl.uniform1i(pr.u.tCloud,2);
-  const tex={},blank=gl.createTexture();gl.bindTexture(gl.TEXTURE_2D,blank);gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,1,1,0,gl.RGBA,gl.UNSIGNED_BYTE,new Uint8Array([0,0,0,255]));
-  const load=name=>new Promise(res=>{const im=new Image();im.onload=()=>{const t=gl.createTexture();gl.bindTexture(gl.TEXTURE_2D,t);gl.pixelStorei(gl.UNPACK_FLIP_Y_WEBGL,false);
-    gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,gl.RGBA,gl.UNSIGNED_BYTE,im);gl.generateMipmap(gl.TEXTURE_2D);
-    gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MIN_FILTER,gl.LINEAR_MIPMAP_LINEAR);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_WRAP_S,gl.REPEAT);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_WRAP_T,gl.CLAMP_TO_EDGE);
-    const af=gl.getExtension('EXT_texture_filter_anisotropic');if(af)gl.texParameterf(gl.TEXTURE_2D,af.TEXTURE_MAX_ANISOTROPY_EXT,8);
-    tex[name]={t,w:im.width};res()};im.onerror=()=>res();im.src='assets/tex/'+name+'.webp'});
-  const ready={sun:true};for(const[id,d]of Object.entries(DEF))if(d.maps.length)Promise.all(d.maps.map(load)).then(()=>{if(tex[d.maps[0]])ready[id]=true});
+  // Everything on the GPU is (re)built here, so the planets come back if the browser drops the context (phones do when backgrounded).
+  let pr,blank,tex,ready,loading,bad,lost=false;
+  function setup(){pr=prog(gl,PFS);quad(gl);gl.useProgram(pr.p);
+    gl.uniform1i(pr.u.tDay,0);gl.uniform1i(pr.u.tNight,1);gl.uniform1i(pr.u.tCloud,2);
+    blank=gl.createTexture();gl.bindTexture(gl.TEXTURE_2D,blank);gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,1,1,0,gl.RGBA,gl.UNSIGNED_BYTE,new Uint8Array([0,0,0,255]));
+    tex={};ready={sun:true};loading={};bad={}}
+  setup();
+  pc.addEventListener('webglcontextlost',e=>{e.preventDefault();lost=true});
+  pc.addEventListener('webglcontextrestored',()=>{try{setup();lost=false}catch(e){console.warn('planet renderer off',e)}});
+  // a map is decoded off the main thread first, then handed to the GPU
+  const load=name=>new Promise(res=>{const im=new Image();im.decoding='async';im.src='assets/tex/'+name+'.webp';
+    im.decode().then(()=>{if(lost)return res();const t=gl.createTexture();gl.bindTexture(gl.TEXTURE_2D,t);gl.pixelStorei(gl.UNPACK_FLIP_Y_WEBGL,false);
+      gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,gl.RGBA,gl.UNSIGNED_BYTE,im);gl.generateMipmap(gl.TEXTURE_2D);
+      gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MIN_FILTER,gl.LINEAR_MIPMAP_LINEAR);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_WRAP_S,gl.REPEAT);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_WRAP_T,gl.CLAMP_TO_EDGE);
+      const af=gl.getExtension('EXT_texture_filter_anisotropic');if(af)gl.texParameterf(gl.TEXTURE_2D,af.TEXTURE_MAX_ANISOTROPY_EXT,8);
+      tex[name]={t,w:im.width};res()},()=>res())});
+  // a planet's maps are only fetched when something first wants to draw it
+  const want=id=>{const d=DEF[id];if(!d||ready[id]||loading[id])return loading[id];const gen=tex;
+    return loading[id]=Promise.all(d.maps.map(load)).then(()=>{if(gen!==tex)return;if(tex[d.maps[0]])ready[id]=true;else bad[id]=true})};
   const small={};let frameNo=0;
   function render(id,cx,cy,r,w,h){const d=DEF[id];if(pc.width<w||pc.height<h){pc.width=Math.max(pc.width,w);pc.height=Math.max(pc.height,h)}
     gl.viewport(0,0,w,h);gl.clearColor(0,0,0,0);gl.clear(gl.COLOR_BUFFER_BIT);
@@ -94,10 +104,15 @@ try{
     gl.uniform1f(pr.u.uTilt,d.tilt);gl.uniform1f(pr.u.uMode,d.mode);gl.uniform1f(pr.u.uAtm,d.atm);gl.uniform3fv(pr.u.uAtmCol,d.atmCol||[0,0,0]);gl.uniform3fv(pr.u.uL,L);
     gl.uniform1f(pr.u.uLodD,lod(d.maps[0]));gl.uniform1f(pr.u.uLodN,lod(d.maps[1]));gl.uniform1f(pr.u.uLodC,lod(d.maps[2]));
     gl.drawArrays(gl.TRIANGLES,0,3)}
-  P={def:DEF,has:id=>!!DEF[id]&&!!ready[id],
+  P={def:DEF,
+    can:id=>!!DEF[id]&&!bad[id],                                   // this planet can be drawn in 3D (maps not known to be missing)
+    has:id=>{if(!DEF[id]||lost)return false;if(!ready[id])want(id);return!!ready[id]},   // ready right now (asking starts the download)
+    // fetch the rest one planet at a time, so each upload is a small separate pause instead of one big one
+    preload(){let p=Promise.resolve();for(const id of Object.keys(DEF))p=p.then(()=>want(id));return p},
     tick(){frameNo++},
     // draw planet `id` with centre (x,y) and radius r (css px) onto 2D context c
     draw(c,id,x,y,r){const d=DEF[id],pad=id==='sun'?2.2:1+(d.atm||0),R=r*pad,W=MG.W,H=MG.H,q=Math.min(devicePixelRatio||1,2);
+      if(lost||x+R<0||y+R<0||x-R>W||y-R>H)return;
       if(R*2<140){const S=R*2<40?64:R*2<80?128:256;let k=small[id+S];if(!k||k.f!==frameNo){if(!k){const cv=document.createElement('canvas');cv.width=cv.height=S;k=small[id+S]={cv,f:-1}}
           render(id,S/2,S/2,S/2/pad,S,S);const x2=k.cv.getContext('2d');x2.clearRect(0,0,S,S);x2.drawImage(pc,0,pc.height-S,S,S,0,0,S,S);k.f=frameNo}
         c.drawImage(k.cv,x-R,y-R,R*2,R*2);return}
