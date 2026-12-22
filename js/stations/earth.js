@@ -25,7 +25,7 @@ const S=MG.station({id:'earth',obj:'earth',icon:'🌍',unit:ER,span:3.6,bg:'spac
     L.toggle(el,'Cutaway (see inside)',st.cut,v=>{st.cut=v});
     L.h(el,'Mind the gap');
     L.guess(el,{q:'How many Earths could line up between the Earth and the Moon (centre to centre)?',min:1,max:1000,log:true,value:5,fmt:v=>Math.round(v).toLocaleString('en-US'),answer:30,answerText:'about 30 Earths',
-      explain:'The Moon is about 384,400 km away. Switch to the "Earth and Moon" view to see the 30 Earths.',onReveal(){st.row=30;st.mode='gap';S.span=68;el.querySelector('select').value='gap'}});
+      explain:'The Moon is about 384,400 km away. Switch to the "Earth and Moon" view to see the 30 Earths.',onShow(){st.row=30;st.mode='gap';S.span=68;el.querySelector('select').value='gap'}});
     L.toggle(el,'Line up all the other planets in the gap',st.line,v=>{st.line=v;if(v){st.mode='gap';S.span=68;el.querySelector('select').value='gap'}});
     L.slider(el,{label:'Moon distance',min:356500,max:406700,step:100,value:st.dist,fmt:v=>v.toLocaleString('en-US')+' km',oninput:v=>{st.dist=v;out()}});
     const res=L.note(el,'');function out(){const gapKm=st.dist-6371-1737,need=PL.reduce((s,p)=>s+p[1]*2*6371,0),d=gapKm-need;

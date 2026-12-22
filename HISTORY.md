@@ -1,5 +1,11 @@
 # History (searched, not read)
 
+## The flight 2026-12-22 (same day, later)
+- User: tone down the quiz and teaching; it is "a cool way to see sizes and scales", high graphical fidelity, wonders you may never have seen.
+- The purpose overhaul below was live for a few hours as `6d679b3`. Its journey map, stars, jobs, size test and certificate were removed
+  (`js/quest.js`, `js/missions.js`, `assets/img/sun_hero.webp`); get them back from that commit if ever wanted.
+- New: `index.html` flight, 57 wonders, five live shader stops, own cosmic web simulation. The old page became `lab.html` without the quiz.
+
 ## Purpose overhaul 2026-12-22
 - User asked to level it up, make it look a lot nicer and "give it some real purpose". Answer: train your size sense.
 - New: journey map start page, three stars per stop, measuring jobs, size test, certificate, five colour zones, picture tiles instead of emoji.

@@ -52,7 +52,7 @@ void main(){
  if(uMode<.5){ // Earth
   vec3 mc=rotY(rotZ(n,uTilt),uSpin+uCloudSpin);float cl=textureLod(tCloud,eq(mc),uLodC).r;
   float ocean=smoothstep(.04,.0,day.r-day.b*.55)*smoothstep(.35,.0,day.g);
-  vec3 h=normalize(uL+vec3(0,0,1));float spec=pow(max(dot(n,h),0.),60.)*ocean*.9*(1.-cl);
+  vec3 h=normalize(uL+vec3(0,0,1));float spec=pow(max(dot(n,h),0.),110.)*ocean*.5*(1.-cl);
   vec3 lights=textureLod(tNight,t,uLodN).r*vec3(1.,.72,.38)*1.6;
   c=day*lit*1.05+spec*vec3(1.,.93,.8)*lit;cl=pow(cl,1.35)*.8;c=mix(c,vec3(1.)*(lit*.98+.02),cl);
   c+=lights*(1.-smoothstep(-.18,.06,ndl))*(1.-cl*.8);

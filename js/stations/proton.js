@@ -7,7 +7,6 @@ const SEA=Array.from({length:34},(_,i)=>{const r=MG.util.rng(70+i);return{a:r()*
 function spring(c,x0,y0,x1,y1,u,t,col){const dx=x1-x0,dy=y1-y0,l=Math.hypot(dx,dy),nx=-dy/l,ny=dx/l,n=14;c.strokeStyle=col;c.lineWidth=Math.max(2,u*.03);c.beginPath();
   for(let i=0;i<=n*8;i++){const s=i/(n*8),w=Math.sin(s*n*TAU-t*6)*u*.05*Math.sin(s*Math.PI),k=s;i?c.lineTo(x0+dx*k+nx*w,y0+dy*k+ny*w):c.moveTo(x0+dx*k+nx*w,y0+dy*k+ny*w)}c.stroke()}
 MG.station({id:'proton',obj:'proton',icon:'🔴',unit:1e-15,span:3.3,bg:'space',
-  init(st){st.pie=false},
   draw(v){const{c,t,st}=v,u=v.L(1),[x,y]=v.P(CX,CY),r=u*PR;
     D.glow(c,x,y,r*1.5,'rgba(255,120,160,.25)','rgba(255,120,160,0)');
     const g=c.createRadialGradient(x,y,0,x,y,r);g.addColorStop(0,'rgba(255,150,170,.5)');g.addColorStop(.85,'rgba(255,100,140,.35)');g.addColorStop(1,'rgba(255,200,220,.75)');c.fillStyle=g;D.circle(c,x,y,r);c.fill();
@@ -17,7 +16,6 @@ MG.station({id:'proton',obj:'proton',icon:'🔴',unit:1e-15,span:3.3,bg:'space',
     for(let i=0;i<3;i++){const j=(i+1)%3;spring(c,p[i][0],p[i][1],p[j][0],p[j][1],u,t+i,'rgba(255,240,150,.9)')}
     Q.forEach((q,i)=>{D.glow(c,p[i][0],p[i][1],u*.2,q.col,'rgba(0,0,0,0)');D.ball(c,p[i][0],p[i][1],u*.11,q.col);D.text(c,q.n,p[i][0],p[i][1],Math.max(11,u*.1),'#fff','center',900)});
     // mass pie: quarks' own mass is only about 1%
-    if(!st.pie)return;   // it gives the answer away, so it waits for the guess
     const[px,py]=v.P(0,.97),pr=u*.2;c.fillStyle='#ffb347';D.circle(c,px,py,pr);c.fill();c.fillStyle='#4ade6a';c.beginPath();c.moveTo(px,py);c.arc(px,py,pr,-Math.PI/2,-Math.PI/2+TAU*.012);c.closePath();c.fill();
     c.strokeStyle='#fff';c.lineWidth=1.5;D.circle(c,px,py,pr);c.stroke();
     if(v.W<600){// phone: both captions to the right of the pie so nothing runs off the edge
@@ -32,7 +30,7 @@ MG.station({id:'proton',obj:'proton',icon:'🔴',unit:1e-15,span:3.3,bg:'space',
     {at:[CX+Math.cos(SEA[3].a)*SEA[3].d*PR,CY+Math.sin(SEA[3].a)*SEA[3].d*PR],t:'Sea of virtual quarks',f:'Pairs of quarks pop in and out of existence all the time inside a proton. They are real enough to be measured.',side:'r'},
     {at:[CX+PR*.72,CY-PR*.69],t:'The proton',f:'About 1.7 fm across. About 6 trillion of them side by side would fit across 1 cm.',side:'r'}]},
   exp(el,L,st){L.h(el,'Where does a proton\'s weight come from?');
-    L.guess(el,{q:'What percent of a proton\'s mass is the mass of its three quarks?',min:.1,max:100,log:true,value:50,fmt:v=>(v<10?v.toFixed(1):Math.round(v))+'%',answer:1,answerText:'about 1%',onReveal(){st.pie=true},
+    L.guess(el,{q:'What percent of a proton\'s mass is the mass of its three quarks?',min:.1,max:100,log:true,value:50,fmt:v=>(v<10?v.toFixed(1):Math.round(v))+'%',answer:1,answerText:'about 1%',
       explain:'The quarks weigh only about 1%. The other 99% is energy: the quarks whizzing around and the gluon springs pulling. Because E = mc², energy has mass. Nearly everything you touch gets its weight this way.'});
-    L.note(el,'After your guess, a pie chart appears under the proton. The little green slice is the quarks\' own mass.')}});
+    L.note(el,'The pie chart is under the proton. The little green slice is the quarks\' own mass.')}});
 })();

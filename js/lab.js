@@ -1,9 +1,6 @@
 /* Magnitude: the lab.
    One station on stage at a time. Left: scale ladder. Centre: stage, with the readouts and zoom in a
-   dock under it (nothing covers the picture). Right: panel (Guess · Look · Measure · Notes).
-   Stars, measuring jobs and the other views (journey map, size test) live in js/quest.js, which this
-   file calls through MG.hooks: station(s), label(id,t), seen(id,t), guess(id), measured(s,d,a,b,v), tick(s).
-
+   dock under it (nothing covers the picture). Right: panel (Look · Play · Measure).
    A station file (js/stations/<id>.js) calls MG.station({...}):
      id     unique id, also the URL hash (#sun)
      obj    id in MG.OBJECTS (js/data.js) for name, size, kid text and "More facts"; optional
@@ -12,7 +9,6 @@
      unit   metres per drawing unit (default 1). All x,y,lengths below are in units.
      span   how many units fit across the stage at normal zoom
      bg     'space' | 'paper' | 'micro' | 'sea' | 'none' (the station paints its own in back(v))   (grid is drawn on top)
-     prep(st)  optional, put the station back in the state its measuring job needs
      scaleFree  true when the picture is a diagram, not a true-size view: ruler, grid, measure
                 and "how many of you" are switched off
      init(st)          optional, fill the station's state object st (kept between visits)
@@ -74,13 +70,6 @@ MG.station=def=>{def.unit=def.unit||1;def.st={};def.bg=def.bg||'paper';
   const o=def.obj&&byId[def.obj];def.o=o||null;def.name=def.name||(o&&o.name)||def.id;def.short=def.short||(o&&o.short)||def.name;
   if(def.pow==null&&o)def.pow=Math.round(Math.log10(o.size));ST.push(def);return def};
 
-// ---------------------------------------------------------------- notebook (kept in localStorage)
-const NB_KEY='magnitude-notebook';
-const nb={list:[]};try{const l=JSON.parse(localStorage.getItem(NB_KEY)||'[]');nb.list=Array.isArray(l)?l:[]}catch(e){nb.list=[]}
-function nbSave(){try{localStorage.setItem(NB_KEY,JSON.stringify(nb.list.slice(-200)))}catch(e){}}
-MG.notes=()=>nb.list;MG.clearNotes=()=>{nb.list=[];nbSave();renderNotebook()};
-function nbAdd(e){nb.list.push(Object.assign({when:Date.now(),station:cur&&cur.id},e));nbSave();renderNotebook()}
-
 // ---------------------------------------------------------------- DOM
 const cv=$('cv'),c=cv.getContext('2d'),stage=$('stage');
 let W=0,H=0,dpr=1,cur=null,z=0,pan=[0,0],selLabel=null,boxes=[],measure={on:false,a:null,b:null,hint:null},ruler={on:true,m:0,x:16,y:null},grid=true,hover=null;
@@ -123,26 +112,25 @@ const TW=new Map();let hue='#ffd27a';
 const textW=t=>{const k=c.font+t;let w=TW.get(k);if(w==null){w=c.measureText(t).width;TW.set(k,w)}return w};
 if(document.fonts&&document.fonts.addEventListener)document.fonts.addEventListener('loadingdone',()=>TW.clear());
 function drawLabels(v){boxes=[];let L=typeof cur.labels==='function'?cur.labels(v):cur.labels;if(!L||!L.length)return;
-  const M=W<520?8:16,cols={l:[],r:[]},seen=MG.hooks&&MG.hooks.seen;if(measure.on)c.globalAlpha=.28;c.font=`700 ${W<520?11:13}px Nunito,system-ui,sans-serif`;
+  const M=W<520?8:16,cols={l:[],r:[]};if(measure.on)c.globalAlpha=.28;c.font=`700 ${W<520?11:13}px Nunito,system-ui,sans-serif`;
   for(const lb of L){const[px,py]=v.P(lb.at[0],lb.at[1]);if(px<-20||px>W+20||py<-20||py>H+20)continue;
     if(lb.show&&!lb.show(v))continue;const side=lb.side||(px<W/2?'l':'r');cols[side].push({lb,px,py,y:py,tw:textW(lb.t)+20})}
   for(const side of['l','r']){const col=cols[side].sort((a,b)=>a.y-b.y),gap=W<520?24:28;if(!col.length)continue;
     const lo=side==='l'&&ruler.on&&!cur.scaleFree?H-78:H-24,top=W<800?52:24;   // the ruler rests bottom left; the phone has the name on top
     for(let i=0;i<col.length;i++)col[i].y=clamp(Math.max(col[i].y,i?col[i-1].y+gap:top),top,lo);
     for(let i=col.length-1;i>=0;i--)if(i<col.length-1&&col[i].y>col[i+1].y-gap)col[i].y=col[i+1].y-gap;
-    for(const k of col){const t=k.lb.t,tw=k.tw,sel=same(selLabel,k.lb),hov=same(hover,k.lb),old=seen&&seen(cur.id,t);
+    for(const k of col){const t=k.lb.t,tw=k.tw,sel=same(selLabel,k.lb),hov=same(hover,k.lb);
       const bx=side==='l'?M:W-M-tw,by=k.y-12,ex=side==='l'?bx+tw:bx;
       c.strokeStyle=sel?hue:'rgba(255,255,255,.6)';c.lineWidth=sel?2:1.2;c.beginPath();c.moveTo(ex,k.y);
       const elbow=side==='l'?Math.min(k.px-14,ex+22):Math.max(k.px+14,ex-22);c.lineTo(elbow,k.y);c.lineTo(k.px,k.py);c.stroke();
       c.strokeStyle=sel?hue:'#fff';c.lineWidth=1.5;D.circle(c,k.px,k.py,3);c.stroke();
       c.fillStyle=sel?hue:hov?'rgba(62,54,88,.97)':'rgba(17,14,28,.88)';rr(bx,by,tw,24,12);c.fill();
-      c.strokeStyle=sel||old?hue:'rgba(255,255,255,.28)';c.lineWidth=old?1.5:1;c.stroke();   // a coloured edge = you have read this one
+      c.strokeStyle=sel?hue:'rgba(255,255,255,.28)';c.lineWidth=1;c.stroke();
       c.fillStyle=sel?'#14101f':'#f6f1ff';c.textAlign='left';c.textBaseline='middle';c.fillText(t,bx+10,k.y+.5);
       boxes.push({x:bx,y:by,w:tw,h:24,lb:k.lb})}}}
 function rr(x,y,w,h,r){c.beginPath();c.moveTo(x+r,y);c.arcTo(x+w,y,x+w,y+h,r);c.arcTo(x+w,y+h,x,y+h,r);c.arcTo(x,y+h,x,y,r);c.arcTo(x,y,x+w,y,r);c.closePath()}
 
 function drawMeasure(v){if(cur.scaleFree)return;const P=a=>v.P(a[0],a[1]);
-  if(measure.on&&measure.hint)for(const p of measure.hint){const[x,y]=P(p),k=(v.t*1.2)%1;c.strokeStyle=`rgba(255,207,92,${1-k})`;c.lineWidth=3;D.circle(c,x,y,6+k*22);c.stroke();c.strokeStyle='#ffcf5c';c.lineWidth=2;D.circle(c,x,y,6);c.stroke()}
   if(!measure.a)return;const[ax,ay]=P(measure.a);
   c.fillStyle='#ffd27a';D.circle(c,ax,ay,5);c.fill();if(!measure.b)return;const[bx,by]=P(measure.b);
   c.strokeStyle='#ffd27a';c.lineWidth=2;c.setLineDash([7,5]);c.beginPath();c.moveTo(ax,ay);c.lineTo(bx,by);c.stroke();c.setLineDash([]);D.circle(c,bx,by,5);c.fill();
@@ -151,10 +139,10 @@ function drawMeasure(v){if(cur.scaleFree)return;const P=a=>v.P(a[0],a[1]);
 
 // ---------------------------------------------------------------- frame loop
 let last=performance.now();
-function frame(now){const dt=Math.min(.05,(now-last)/1000);last=now;requestAnimationFrame(frame);if(!cur||!W||document.hidden||MG.view!=='lab')return;
+function frame(now){const dt=Math.min(.05,(now-last)/1000);last=now;requestAnimationFrame(frame);if(!cur||!W||document.hidden)return;
   const t=now/1000;c.setTransform(dpr,0,0,dpr,0,0);c.clearRect(0,0,W,H);MG.planet&&MG.planet.tick();
   const v=view(t,dt);background(v);c.save();try{cur.draw(v)}catch(e){console.error(e)}c.restore();
-  c.save();drawLabels(v);c.restore();if(cur.extra){c.save();cur.extra(v);c.restore()}c.save();drawMeasure(v);c.restore();hud(v);MG.hooks&&MG.hooks.tick(cur)}
+  c.save();drawLabels(v);c.restore();if(cur.extra){c.save();cur.extra(v);c.restore()}c.save();drawMeasure(v);c.restore();hud(v)}
 
 // stage readouts: the DOM is only touched when a text or position really changes (not 60 times a second)
 const HUD={vw:$('vw'),you:$('you'),grid:$('gridnote'),cap:$('scap'),rt:$('rulertxt'),zl:$('zlabel')},shown={};
@@ -188,7 +176,7 @@ cv.addEventListener('pointermove',e=>{const p=local(e);if(!ptr.has(e.pointerId))
     if(moved>4){const s=scale();pan=[drag.pan[0]+dx/s,drag.pan[1]+dy/s];clampPan()}}});
 function up(e){if(!ptr.has(e.pointerId))return;const p=ptr.get(e.pointerId);ptr.delete(e.pointerId);
   if(pinch){if(ptr.size===1){pinch=null;drag={p:[...ptr.values()][0],pan:[...pan]}}return}  // one finger left: keep panning with it
-  if(ptr.size)return;const taped=drag&&drag.tape&&moved>6&&e.type==='pointerup',isTap=drag&&moved<=(drag.tape?6:4)&&e.type==='pointerup';drag=null;if(taped){measured();return}if(!isTap)return;
+  if(ptr.size)return;const taped=drag&&drag.tape&&moved>6&&e.type==='pointerup',isTap=drag&&moved<=(drag.tape?6:4)&&e.type==='pointerup';drag=null;if(taped)return;if(!isTap)return;
   // double-tap on a touch screen resets the view (a mouse gets dblclick)
   if(e.pointerType!=='mouse'&&!hitLabel(...p)&&!(measure.on&&!cur.scaleFree)){const now=performance.now();
     if(lastTap&&now-lastTap.t<350&&Math.hypot(p[0]-lastTap.p[0],p[1]-lastTap.p[1])<30){lastTap=null;resetView();return}lastTap={t:now,p}}
@@ -202,13 +190,12 @@ function setZ(v){z=clamp(v,-ZR,ZR);clampPan()}
 // zoom so that the spot under (px,py) stays put
 function zoomAt(nz,px,py){const s0=scale(),ux=(px-W/2)/s0-pan[0],uy=(py-H/2)/s0-pan[1];z=clamp(nz,-ZR,ZR);const s1=scale();pan=[(px-W/2)/s1-ux,(py-H/2)/s1-uy];clampPan()}
 function toUnits(x,y){const v=view(0,0);return[(x-v.ox)/v.s,(y-v.oy)/v.s]}
-function measured(){const a=measure.a,b=measure.b;MG.hooks&&MG.hooks.measured(cur,Math.hypot(b[0]-a[0],b[1]-a[1]),a,b,view(0,0))}
 function tap(x,y){
-  if(measure.on&&!cur.scaleFree){const p=toUnits(x,y);if(!measure.a||measure.b){measure.a=p;measure.b=null}else{measure.b=p;measured()}return}
+  if(measure.on&&!cur.scaleFree){const p=toUnits(x,y);if(!measure.a||measure.b){measure.a=p;measure.b=null}else{measure.b=p}return}
   const lb=hitLabel(x,y);if(lb){selectLabel(same(lb,selLabel)?null:lb);return}
   if(cur.tap&&cur.tap(toUnits(x,y),cur.st))return;selectLabel(null)}
 function selectLabel(lb){selLabel=lb;const box=$('labelfact');if(!lb){box.hidden=true;return}
-  box.hidden=false;box.innerHTML=`<b>${lb.t}</b> ${lb.f||''}`;showTab('learn');MG.hooks&&MG.hooks.label(cur.id,lb.t);
+  box.hidden=false;box.innerHTML=`<b>${lb.t}</b> ${lb.f||''}`;showTab('learn');
   // phone: the panel sits under the stage, so bring the answer into view
   if(innerWidth<800){const r=box.getBoundingClientRect();if(r.bottom>innerHeight)box.scrollIntoView({block:'nearest',behavior:'smooth'})}}
 
@@ -225,7 +212,7 @@ $('zin').onclick=()=>setZ(z+.5);$('zout').onclick=()=>setZ(z-.5);
   rl.addEventListener('pointerup',end);rl.addEventListener('pointercancel',end)})();
 
 // ---------------------------------------------------------------- lab panel
-const tabs=['exp','learn','tools','notebook'];
+const tabs=['learn','exp','tools'];
 function showTab(k){if(k!=='tools')setMeasure(false);for(const t of tabs){const b=$('tab-'+t),on=t===k;b.setAttribute('aria-selected',on);b.tabIndex=on?0:-1;$('p-'+t).hidden=!on}}
 for(const t of tabs)$('tab-'+t).onclick=()=>showTab(t);
 // arrow keys move between tabs (the usual tab-list keyboard pattern)
@@ -235,18 +222,11 @@ document.querySelector('.tabs').addEventListener('keydown',e=>{const d=e.key==='
 $('morebtn').onclick=()=>{const f=$('fact');f.hidden=!f.hidden;$('morebtn').setAttribute('aria-expanded',!f.hidden);$('morebtn').textContent=f.hidden?'More facts':'Fewer facts'};
 $('t-ruler').onchange=e=>{ruler.on=e.target.checked};
 $('t-grid').onchange=e=>{grid=e.target.checked};
-function setMeasure(on){if(!on&&!measure.on)return;measure.on=on;if(on)measure.a=measure.b=null;if(!on)measure.hint=null;$('t-measure').checked=on;$('mtip').hidden=!on;cv.style.cursor=on?'crosshair':'grab';$('scap').style.visibility=on?'hidden':''}
+function setMeasure(on){if(!on&&!measure.on)return;measure.on=on;if(on)measure.a=measure.b=null;$('t-measure').checked=on;$('mtip').hidden=!on;cv.style.cursor=on?'crosshair':'grab';$('scap').style.visibility=on?'hidden':''}
 $('t-measure').onchange=e=>{setMeasure(e.target.checked);if(!e.target.checked)measure.a=measure.b=null};$('mstop').onclick=()=>{setMeasure(false);measure.a=measure.b=null};
-MG.measure=on=>{if(on&&cur&&!cur.scaleFree){resetView();showTab('tools')}setMeasure(on)};MG.measureHint=h=>{measure.hint=h};MG.showTab=showTab;
+MG.measure=on=>{if(on&&cur&&!cur.scaleFree){resetView();showTab('tools')}setMeasure(on)};MG.showTab=showTab;
 // on a phone the picture can be scrolled out of sight
 MG.toStage=()=>{if(innerWidth<800)$('main').scrollIntoView({block:'start',behavior:matchMedia('(prefers-reduced-motion:reduce)').matches?'auto':'smooth'})};
-$('nbclear').onclick=()=>{if(confirm('Clear every guess in your notebook?')){nb.list=[];nbSave();renderNotebook()}};
-
-function renderNotebook(){const el=$('nblist');$('nbcount').textContent=nb.list.length>1?`${nb.list.length} so far.`:'';$('nbclear').hidden=!nb.list.length;
-  if(!nb.list.length){el.innerHTML='<li class="nbempty">Nothing yet. Make a guess at any stop and it lands here.</li>';return}
-  el.innerHTML=nb.list.slice().reverse().map(e=>{const s=ST.find(x=>x.id===e.station);const g=e.score==null?'':e.score>=.9?'Spot on.':e.score>=.5?'Close.':'A surprise!';
-    return`<li><span class="nbst">${s?esc(s.name):''}</span><b>${esc(e.q)}</b><br>You guessed <b>${esc(e.guess)}</b>. Answer: <b>${esc(e.answer)}</b> ${g}</li>`}).join('')}
-
 // helpers handed to station experiments
 const L={fmt,times,nice,familiar,niceLen,
   note(el,html){const p=document.createElement('p');p.className='xnote';p.innerHTML=html;el.appendChild(p);return p},
@@ -257,19 +237,9 @@ const L={fmt,times,nice,familiar,niceLen,
     const out=document.createElement('output');const top=document.createElement('span');top.className='xsl';top.innerHTML=`<span>${o.label}</span>`;top.appendChild(out);
     const upd=quiet=>{const v=+s.value;out.textContent=o.fmt?o.fmt(v):v;if(quiet!==true&&o.oninput)o.oninput(v)};s.oninput=upd;w.appendChild(top);w.appendChild(s);el.appendChild(w);upd(true);
     return{el:s,set(v){s.value=v;upd()},get value(){return+s.value}}},
-  // guess first, then test: guess({q, min,max,step, value, log, fmt(v), answer, answerText, unitWord, onReveal(), explain})
-  guess(el,o){const box=document.createElement('div');box.className='guess';el.appendChild(box);
-    const q=document.createElement('p');q.className='gq';q.innerHTML=o.q;box.appendChild(q);
-    const map=v=>o.log?10**v:v,un=v=>o.log?Math.log10(v):v;let done=false;
-    const sl=L.slider(box,{label:'My guess',min:un(o.min),max:un(o.max),step:o.step||(o.log?.01:1),value:un(o.value!=null?o.value:o.min),fmt:v=>o.fmt?o.fmt(map(v)):nice(map(v))});
-    const res=document.createElement('p');res.className='gres';res.hidden=true;res.setAttribute('aria-live','polite');
-    const b=L.button(box,'Test it!',()=>{const g=map(sl.value),a=o.answer;const r=Math.abs(Math.log10(Math.max(g,1e-300)/a));const score=clamp(1-r/(o.log?1.5:.6),0,1);
-      const word=r<.05?'Spot on!':r<.2?'Really close!':r<.45?'Not bad!':g<a?'Bigger than you thought!':'Smaller than you thought!';
-      const at=o.answerText||(o.fmt?o.fmt(a):nice(a));res.hidden=false;const lo=un(o.min),hi=un(o.max),pc=v=>clamp((un(v)-lo)/(hi-lo)*100,0,100),pg=pc(g),pa=pc(a);
-      res.innerHTML=`<span class="gbar" style="display:block"><i class="span" style="left:${Math.min(pg,pa)}%;width:${Math.abs(pg-pa)}%"></i><i class="me" style="left:${pg}%"></i><i class="it" style="left:${pa}%"></i></span><span style="display:block;margin-top:34px"><b>${word}</b> The answer is <b>${at}</b>. ${o.explain||''}</span>`;
-      if(!done){nbAdd({q:o.q.replace(/<[^>]+>/g,''),guess:o.fmt?o.fmt(g):nice(g),answer:at,score});done=true}b.textContent='Try another guess';b.className='xbtn ghost';o.onReveal&&o.onReveal(g,a);MG.hooks&&MG.hooks.guess(cur.id);
-      if(cur.id!=='bench'&&!box.querySelector('.golook')){const k=L.button(box,'Now look around',()=>{showTab('learn');MG.toStage()});k.classList.add('golook')}});
-    box.insertBefore(res,b);return{box,slider:sl}},
+  // a question with its answer: guess({q, answer, fmt(v), answerText, explain, onShow()}). onShow adds a "Show me" button that changes the picture.
+  guess(el,o){const box=document.createElement('div');box.className='guess';el.appendChild(box);const a=o.answerText||(o.fmt?o.fmt(o.answer):nice(o.answer));
+    box.innerHTML=`<p class="gq">${o.q}</p><p class="gres"><b>${a[0].toUpperCase()+a.slice(1)}</b>${/[.!?]$/.test(a)?'':'.'} ${o.explain||''}</p>`;if(o.onShow)L.button(box,'Show me',()=>{o.onShow();MG.toStage()});return{box}},
   toggle(el,txt,on,fn){const w=document.createElement('label');w.className='xt';const i=document.createElement('input');i.type='checkbox';i.checked=on;i.onchange=()=>fn(i.checked);w.appendChild(i);w.append(' '+txt);el.appendChild(w);fn(on);return i},
   select(el,label,opts,val,fn){const w=document.createElement('label');w.className='xsel';w.innerHTML=`<span>${label}</span>`;const s=document.createElement('select');
     s.innerHTML=opts.map(([v,t])=>`<option value="${v}">${t}</option>`).join('');s.value=val;s.onchange=()=>fn(s.value);w.appendChild(s);el.appendChild(w);fn(val);return s}};
@@ -282,7 +252,7 @@ function showInLadder(b){const ld=$('ladder');
   else{const t=b.offsetTop,bt=t+b.offsetHeight;if(t<ld.scrollTop)ld.scrollTop=t-8;else if(bt>ld.scrollTop+ld.clientHeight)ld.scrollTop=bt-ld.clientHeight+8}}
 function go(id,push){const s=ST.find(x=>x.id===id)||ST.find(x=>x.id==='earth')||ST[0];if(s===cur)return;resize();
   stage.classList.add('cut');setTimeout(()=>stage.classList.remove('cut'),180);
-  cur=s;z=0;pan=[0,0];MG.lightDir=null;selLabel=null;setMeasure(false);measure.a=measure.b=null;measure.hint=null;ruler.m=0;hue=MG.zoneOf(s.id).hue;
+  cur=s;z=0;pan=[0,0];MG.lightDir=null;selLabel=null;setMeasure(false);measure.a=measure.b=null;ruler.m=0;hue=MG.zoneOf(s.id).hue;
   if(!s.inited){s.inited=true;s.init&&s.init(s.st)}
   for(const b of document.querySelectorAll('#ladder button')){const on=b.dataset.id===s.id;b.setAttribute('aria-current',on?'true':'false');if(on)showInLadder(b)}
   const o=s.o;$('sname').textContent=s.name;$('nm').textContent=s.name;
@@ -291,16 +261,15 @@ function go(id,push){const s=ST.find(x=>x.id===id)||ST.find(x=>x.id==='earth')||
   $('morebtn').textContent='More facts';$('morebtn').setAttribute('aria-expanded','false');$('learnx').innerHTML=s.learn||'';$('labelfact').hidden=true;
   $('toolset').hidden=!!s.scaleFree;$('freenote').hidden=!s.scaleFree;
   const ex=$('p-exp');ex.innerHTML='';if(s.exp){try{s.exp(ex,L,s.st)}catch(e){console.error(e);ex.textContent='This experiment could not start.'}}
-  // guess first: the station's first question always comes before the things to play with
-  const g1=s.id!=='bench'&&ex.querySelector(':scope>.guess');if(g1){const h=g1.previousElementSibling;ex.prepend(g1);if(h&&h.tagName==='H3')h.remove();const n=g1.nextElementSibling;if(n&&n.tagName!=='H3'){const h3=document.createElement('h3');h3.textContent='Play with it';g1.after(h3)}}
   const i=ST.indexOf(s);$('prev').disabled=i===0;$('next').disabled=i===ST.length-1;
   const go1=(n,t)=>`<svg class="ic" aria-hidden="true"><use href="#i-${n}"/></svg><span>${t}</span>`,bench=s.order==='end';
   $('prev').innerHTML=i>0?go1('up',(bench?'Back to: ':'Bigger: ')+esc(ST[i-1].short)):'';$('next').innerHTML=i<ST.length-1?go1('down',ST[i+1].order==='end'?'Compare any two things':'Smaller: '+esc(ST[i+1].short)):'';
-  if(push!==false)history.replaceState(null,'','#'+s.id);document.title=s.name+' · Magnitude';MG.hooks&&MG.hooks.station(s)}
+  if(push!==false)history.replaceState(null,'','#'+s.id);document.title=s.name+' · Magnitude';document.body.style.setProperty('--z',MG.zoneOf(s.id).hue);
+  $('tab-exp').querySelector('span').textContent=s.order==='end'?'Compare':'Play';showTab(s.order==='end'?'exp':'learn')}
 MG.go=go;
 MG.sizeLine=s=>s.o?`${fmt(s.o.size)} ${s.o.note||''} · 10${sup(Math.round(Math.log10(s.o.size)))} m`:(s.sizeText||'');
 $('prev').onclick=()=>go(ST[ST.indexOf(cur)-1].id);$('next').onclick=()=>go(ST[ST.indexOf(cur)+1].id);
-addEventListener('keydown',e=>{if(MG.view!=='lab'||e.ctrlKey||e.metaKey||e.altKey||e.target.closest('input,select,textarea,dialog'))return;const i=ST.indexOf(cur);
+addEventListener('keydown',e=>{if(e.ctrlKey||e.metaKey||e.altKey||e.target.closest('input,select,textarea,dialog'))return;const i=ST.indexOf(cur);
   if(e.key==='PageDown'||e.key==='j')go(ST[Math.min(ST.length-1,i+1)].id);else if(e.key==='PageUp'||e.key==='k')go(ST[Math.max(0,i-1)].id);
   else if(e.key==='+'||e.key==='=')setZ(z+.25);else if(e.key==='-')setZ(z-.25);else if(e.key==='0')resetView();else return;e.preventDefault()});
 
@@ -315,9 +284,10 @@ document.addEventListener('DOMContentLoaded',()=>{
   // ladder: biggest at the top. Stations with order:'end' (the bench) go last.
   ST.sort((a,b)=>(a.order==='end')-(b.order==='end')||b.pow-a.pow);
   MG.paintLadder=()=>{$('ladder').innerHTML=ST.map(s=>{const z=MG.zoneOf(s.id),k=z.st.indexOf(s.id);
-      return`<button data-id="${s.id}" class="${k<=0?'zs':''} ${k===z.st.length-1?'ze':''}" style="--h:${z.hue}">${s.order==='end'?'<span class="lb" aria-hidden="true">A:B</span>':`<img src="assets/thumb/${s.obj}.webp" alt="" width="30" height="30">`}<span class="ln">${s.short}</span><span class="lr"><span class="lp">${s.order==='end'?'':'10'+sup(s.pow)}</span>${MG.lstars(s.id)}</span></button>`}).join('');
+      return`<button data-id="${s.id}" class="${k<=0?'zs':''} ${k===z.st.length-1?'ze':''}" style="--h:${z.hue}">${s.order==='end'?'<span class="lb" aria-hidden="true">A:B</span>':`<img src="assets/thumb/${s.obj}.webp" alt="" width="30" height="30">`}<span class="ln">${s.short}</span><span class="lr"><span class="lp">${s.order==='end'?'':'10'+sup(s.pow)}</span></span></button>`}).join('');
     for(const b of document.querySelectorAll('#ladder button'))b.onclick=()=>go(b.dataset.id)};
-  resize();new ResizeObserver(resize).observe(stage);renderNotebook();requestAnimationFrame(frame);
+  MG.paintLadder();addEventListener('hashchange',()=>go(location.hash.slice(1),false));go(location.hash.slice(1)||'whale',false);
+  resize();new ResizeObserver(resize).observe(stage);requestAnimationFrame(frame);
   // planet maps for the other stations download quietly once the first picture is up
   setTimeout(()=>MG.planet&&MG.planet.preload(),2500)});
 })();
