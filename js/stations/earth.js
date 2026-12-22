@@ -7,6 +7,7 @@ const S=MG.station({id:'earth',obj:'earth',icon:'🌍',unit:ER,span:3.6,bg:'spac
   draw(v){const{c,st}=v;MG.planet&&MG.planet.def&&(MG.planet.def.earth.spin0=2.4+st.spin);
     const a=st.sun*Math.PI/180;MG.lightDir=[Math.sin(a)*.94+.0,.28,Math.cos(a)*.94];
     if(st.mode==='globe')globe(v);else gap(v)},
+  prep(st){st.mode='globe';S.span=3.6;const s=document.querySelector('#p-exp select');if(s)s.value='globe'},
   labels(v){const st=v.st;if(st.mode==='globe'){const L=[
       {at:[-.72,.69],t:'Atmosphere',f:'A thin blanket of air. Most of it is in the bottom 12 km. If Earth were an apple, the air would be thinner than its skin.'},
       {at:[-1.063*.71,-1.063*.71],t:'Space station orbit (400 km up)',f:'The International Space Station goes round the Earth every 90 minutes, only a little above the air.'},

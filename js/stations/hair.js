@@ -15,8 +15,7 @@ MG.station({id:'hair',obj:'hair',icon:'🧑‍🦱',unit:1e-5,span:22,bg:'micro'
     c.fillStyle='rgba(40,18,5,.85)';for(let i=0;i<90;i++){const a=q()*TAU,d=.3+q()*.55;D.circle(c,x+Math.cos(a)*r*d,y+Math.sin(a)*r*d,Math.max(.8,r*.012));c.fill()}
     // medulla: soft hollow core
     D.glow(c,x,y,r*.27,'rgba(20,10,5,.95)','rgba(60,35,15,.7)');c.restore();
-    D.text(c,'70 µm',x,y+r+16,13,'#ffd9a8');c.strokeStyle='#ffd9a8';c.lineWidth=1.5;c.beginPath();c.moveTo(x-r,y+r+4);c.lineTo(x+r,y+r+4);c.stroke();
-    D.text(c,'true size',x,y-r-14,12,'rgba(255,255,255,.7)');
+    D.text(c,'one hair, sliced across',x,y+r+18,13,'#ffd9a8');c.strokeStyle='#ffd9a8';c.lineWidth=1.5;c.beginPath();c.moveTo(x-r,y+r+4);c.lineTo(x+r,y+r+4);c.stroke();
     // skin cutaway (not to scale)
     const S=(a,b)=>v.P(K(a),b),L=v.L;let[sx,sy]=S(1.8,-4);const w=L(6.8),h=L(9);
     c.save();c.beginPath();c.rect(sx,sy,w,h);c.clip();

@@ -3,77 +3,133 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<meta name="theme-color" content="#070a18">
+<meta name="theme-color" content="#0d0b16">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22%3E%3Ctext y=%22.9em%22 font-size=%2290%22%3E%F0%9F%93%8F%3C/text%3E%3C/svg%3E">
-<title>Magnitude size lab</title>
-<meta name="claude:search" content="Magnitude size lab: an interactive science lab about the sizes of everything, from the observable universe down to the Planck length. One station at a time with big labelled diagrams, a ruler and measuring tools, guess-then-test experiments, a notebook of your guesses, real 3D planets and kid-friendly explanations.">
-<meta name="description" content="A hands-on size lab: visit stations from the whole universe down to quarks, read labelled diagrams, measure with a ruler, guess and then test, and keep a notebook of what you find.">
+<title>Magnitude: train your size sense</title>
+<meta name="claude:search" content="Magnitude: an interactive journey through the sizes of everything, from the observable universe down to the Planck length. Visit 16 stops, guess first, explore labelled pictures and measure them with a tape to win stars, then take a scored size test to see your size sense grow. Dark space look, real 3D planets, a journey map, a comparison bench and a certificate.">
+<meta name="description" content="How big is everything? Visit 16 stops from the whole universe down to quarks. Guess, look, measure, win stars, and train your size sense.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <!-- the font must not hold up the first picture: it switches on when it arrives -->
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;700;800;900&display=swap" media="print" onload="this.media='all'">
-<noscript><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;700;800;900&display=swap"></noscript>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600&family=Nunito:wght@400;600;700;800;900&display=swap" media="print" onload="this.media='all'">
+<noscript><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600&family=Nunito:wght@400;600;700;800;900&display=swap"></noscript>
 <link rel="stylesheet" href="css/style.css">
 </head>
-<body>
+<body data-view="home">
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><symbol id="i-star" viewBox="0 0 24 24"><path d="M12 2.6l2.9 6 6.6.9-4.8 4.6 1.2 6.5L12 17.4l-5.9 3.2 1.2-6.5L2.5 9.5l6.6-.9z" fill="currentColor" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/></symbol><symbol id="i-guess" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" d="M9.5 18h5M10.5 21h3M12 3a6 6 0 0 0-3.8 10.7c.8.7 1.3 1.4 1.3 2.3h5c0-.9.5-1.6 1.3-2.3A6 6 0 0 0 12 3z"/></symbol><symbol id="i-look" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="10.5" cy="10.5" r="6.5"/><path d="M15.5 15.5L21 21"/></g></symbol><symbol id="i-tape" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2.5" y="8" width="19" height="8" rx="1.5"/><path d="M6.5 8v3M10 8v4.5M13.5 8v3M17 8v4.5"/></g></symbol><symbol id="i-book" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" d="M5 4h11a3 3 0 0 1 3 3v13H8a3 3 0 0 1-3-3zM5 17a3 3 0 0 1 3-3h11M9 8h6"/></symbol><symbol id="i-arrow" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" d="M5 12h14M13 6l6 6-6 6"/></symbol><symbol id="i-up" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" d="M12 19V5M6 11l6-6 6 6"/></symbol><symbol id="i-down" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" d="M12 5v14M6 13l6 6 6-6"/></symbol><symbol id="i-info" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 11v5.5M12 7.6v.1"/></g></symbol><symbol id="i-x" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" d="M6 6l12 12M18 6L6 18"/></symbol></svg>
 <header id="top">
-  <h1>Magnitude <small>size lab</small></h1>
-  <button id="creditsbtn" class="ib" aria-label="Pictures and thanks">ⓘ</button>
+  <a id="brand" href="#home" aria-label="Magnitude, home"><i></i><i></i><i></i><i></i><span>Magnitude</span></a>
+  <nav id="views" aria-label="Main">
+    <a href="#home" data-v="home">Journey</a><a href="#whale" data-v="lab" id="navlab">Lab</a><a href="#test" data-v="test">Size test</a>
+  </nav>
+  <span id="count" title="Stars you have won"><svg class="ic on" aria-hidden="true"><use href="#i-star"/></svg><b id="total">0</b><span>/ <span id="totalmax">48</span></span></span>
+  <button id="creditsbtn" class="ib" aria-label="Pictures and thanks"><svg class="ic " aria-hidden="true"><use href="#i-info"/></svg></button>
 </header>
 
-<nav id="ladder" aria-label="Stations, biggest to smallest"></nav>
+<div id="v-home" class="view">
+  <section class="hero">
+    <div class="sunart" aria-hidden="true"><img src="assets/img/sun_hero.webp" alt="" width="1200" height="1200"></div>
+    <div class="scaledot" aria-hidden="true"><i></i><span>This dot is Earth,<br>next to the Sun</span></div>
+    <div class="htext">
+      <h1>How big is everything?</h1>
+      <p>Nobody is born knowing how huge a star is, or how tiny an atom is. It's something you can learn to feel. Visit 16 stops, from the whole universe down to the smallest length there is, and train your size sense.</p>
+      <p class="acts"><a id="start" class="xbtn big" href="#whale">Start with a blue whale</a><a class="xbtn big ghost" href="#test">Take the size test</a></p>
+    </div>
+  </section>
 
-<main id="stage">
-  <canvas id="cv" aria-label="The station's labelled diagram. Drag to move, pinch or scroll to zoom a little, tap a label to learn about it."></canvas>
-  <div id="sname" class="chip"></div>
-  <div id="stagehud" aria-live="off"><span id="scap" hidden></span><span id="vw"></span><span id="you"></span><span id="gridnote"></span></div>
-  <div id="ruler" role="img" aria-label="Ruler"><i></i><span id="rulertxt"></span><b id="rulerend" title="Drag to change the length" aria-hidden="true"></b></div>
-  <div id="zoombar">
-    <button id="zout" aria-label="Zoom out">−</button>
-    <input id="zoom" type="range" aria-label="Zoom">
-    <button id="zin" aria-label="Zoom in">+</button>
-    <span id="zlabel"></span>
+  <section class="mapwrap" aria-label="The journey, smallest to biggest">
+    <div class="maphead"><h2>Your journey</h2><p>Every mark on the line below is <b>10 times</b> bigger than the one before. Pick a stop.</p></div>
+    <div class="map"><div id="maprow"></div><svg id="maplinks" aria-hidden="true"></svg><div id="mapaxis" aria-hidden="true"></div></div>
+    <div id="maplist"></div>
+  </section>
+
+  <section class="trio">
+    <div><h2>Three stars at every stop</h2>
+      <ul class="how">
+        <li><svg class="ic " aria-hidden="true"><use href="#i-guess"/></svg><span><b>Guess</b> before you find out. That's how you train.</span></li>
+        <li><svg class="ic " aria-hidden="true"><use href="#i-look"/></svg><span><b>Look</b> around the picture and tap its labels.</span></li>
+        <li><svg class="ic " aria-hidden="true"><use href="#i-tape"/></svg><span><b>Measure</b> it yourself with the tape.</span></li>
+      </ul></div>
+    <div><h2>Your size sense</h2><div id="sense"></div><a id="testbtn2" class="xbtn ghost" href="#test">Take the size test</a></div>
+    <div><h2>Your certificate</h2><p id="certtext"></p><div class="meter"><i id="certbar"></i></div><button id="certbtn" class="xbtn ghost" disabled>Make my certificate</button></div>
+  </section>
+  <section class="benchline"><p>Want to put any two things side by side? <a href="#bench">Open the Comparison Bench</a></p><button id="resetbtn" class="linkbtn" hidden>Start again from zero</button></section>
+</div>
+
+<div id="v-test" class="view"><div id="testbox"></div></div>
+
+<nav id="ladder" aria-label="Stops, biggest to smallest"></nav>
+
+<main id="main">
+  <div id="stage">
+    <canvas id="cv" aria-label="The station's labelled picture. Drag to move, pinch or scroll to zoom a little, tap a label to learn about it."></canvas>
+    <div id="sname" class="chip"></div>
+    <div id="scap" hidden></div>
+    <div id="mtip" hidden>Drag from one end to the other <button id="mstop">Stop</button></div>
+    <div id="ruler" role="img" aria-label="Ruler"><i></i><span id="rulertxt"></span><b id="rulerend" title="Drag to change the length" aria-hidden="true"></b></div>
+  </div>
+  <div id="dock">
+    <div id="stagehud" aria-live="off"><span id="vw"></span><span id="you"></span><span id="gridnote"></span></div>
+    <div id="zoombar">
+      <button id="zout" aria-label="Zoom out">−</button>
+      <input id="zoom" type="range" aria-label="Zoom">
+      <button id="zin" aria-label="Zoom in">+</button>
+      <button id="zlabel" title="Back to normal size"></button>
+    </div>
   </div>
 </main>
 
 <aside id="panel">
-  <div class="stepper"><button id="prev"></button><button id="next"></button></div>
+  <div class="phead"><h2 id="nm"></h2><div id="sz"></div></div>
   <div role="tablist" class="tabs">
-    <button role="tab" id="tab-learn" aria-controls="p-learn" aria-selected="true">Learn</button>
-    <button role="tab" id="tab-tools" aria-controls="p-tools" aria-selected="false">Tools</button>
-    <button role="tab" id="tab-exp" aria-controls="p-exp" aria-selected="false">Experiment</button>
-    <button role="tab" id="tab-notebook" aria-controls="p-notebook" aria-selected="false">Notebook <span id="nbcount"></span></button>
+    <button role="tab" id="tab-exp" aria-controls="p-exp" aria-selected="false"><svg class="ic ts" aria-hidden="true"><use href="#i-star"/></svg><span>Guess</span></button>
+    <button role="tab" id="tab-learn" aria-controls="p-learn" aria-selected="true"><svg class="ic ts" aria-hidden="true"><use href="#i-star"/></svg><span>Look</span></button>
+    <button role="tab" id="tab-tools" aria-controls="p-tools" aria-selected="false"><svg class="ic ts" aria-hidden="true"><use href="#i-star"/></svg><span>Measure</span></button>
+    <button role="tab" id="tab-notebook" aria-controls="p-notebook" aria-selected="false" class="nbtab"><svg class="ic " aria-hidden="true"><use href="#i-book"/></svg><span>Notes</span></button>
   </div>
+  <div id="allthree" hidden></div>
+  <section id="p-exp" role="tabpanel" aria-labelledby="tab-exp" hidden></section>
   <section id="p-learn" role="tabpanel" aria-labelledby="tab-learn">
-    <h2 id="nm"></h2>
-    <div id="sz"></div>
-    <p id="kid"></p>
+    <p id="labelhint" class="hint"></p>
     <div id="labelfact" class="labelfact" hidden></div>
-    <p id="labelhint" class="dim">👆 Tap any label on the picture to find out more.</p>
-    <div id="learnx"></div>
+    <p id="kid"></p>
     <button id="morebtn" class="xbtn ghost" aria-expanded="false">More facts</button>
     <p id="fact" hidden></p>
+    <div id="learnx"></div>
   </section>
   <section id="p-tools" role="tabpanel" aria-labelledby="tab-tools" hidden>
-    <p id="freenote" class="labelfact" hidden>This station is a diagram, not a true-size picture, so the ruler and measuring tools are switched off here.</p>
-    <label class="xt"><input type="checkbox" id="t-ruler" checked> 📏 Ruler</label>
-    <p class="dim">Drag the ruler anywhere. Drag its right end to make it longer or shorter: it snaps to a friendly length.</p>
-    <label class="xt"><input type="checkbox" id="t-measure"> 📐 Measure between two points</label>
-    <p class="dim">Turn it on, then tap two places on the picture.</p>
-    <p class="dim">🧍 The line under the picture always tells you how many of <b>you</b> would fit across the view.</p>
-    <p class="dim">🔍 Zoom with the slider, the mouse wheel or two fingers. Double-tap to reset.</p>
-    <p class="dim">⌨️ Keys: <b>J</b> / <b>K</b> (or Page Down / Page Up) for the next or previous station, <b>+</b> and <b>−</b> to zoom, <b>0</b> to reset.</p>
+    <div id="job" class="job"></div>
+    <p id="freenote" class="labelfact" hidden>This stop is a diagram, not a true-size picture, so the ruler and the measuring tape are switched off here.</p>
+    <div id="toolset">
+      <h3>Your tools</h3>
+      <label class="xt"><input type="checkbox" id="t-measure"> Measuring tape</label>
+      <p class="dim">Drag between any two points on the picture.</p>
+      <label class="xt"><input type="checkbox" id="t-ruler" checked> Ruler</label>
+      <p class="dim">Drag it anywhere. Drag its right end to change its length.</p>
+      <label class="xt"><input type="checkbox" id="t-grid" checked> Grid</label>
+      <p class="dim">The size of one square is written under the picture.</p>
+    </div>
+    <p class="dim keys">Zoom with the slider, the mouse wheel or two fingers. Double-tap to go back to normal size. Keys: <b>J</b> and <b>K</b> for the next or last stop, <b>+</b> and <b>−</b> to zoom, <b>0</b> to reset.</p>
   </section>
-  <section id="p-exp" role="tabpanel" aria-labelledby="tab-exp" hidden></section>
   <section id="p-notebook" role="tabpanel" aria-labelledby="tab-notebook" hidden>
-    <p class="dim">Every guess you test is written down here, on this device only.</p>
+    <p class="dim">Every guess you test is written down here, on this device only. <span id="nbcount"></span></p>
     <ul id="nblist" aria-live="polite"></ul>
     <button id="nbclear" class="xbtn ghost">Clear notebook</button>
   </section>
+  <div class="stepper"><button id="prev"></button><button id="next"></button></div>
 </aside>
 
+<div id="toast" role="status"></div>
+
+<dialog id="cert" aria-labelledby="certh">
+  <div class="dh"><h2 id="certh">Your certificate</h2><button id="certclose" aria-label="Close"><svg class="ic " aria-hidden="true"><use href="#i-x"/></svg></button></div>
+  <label class="cname">Name <input id="certname" type="text" maxlength="40" autocomplete="off" placeholder="Your name"></label>
+  <canvas id="certcv" width="1400" height="980" aria-label="Preview of your certificate"></canvas>
+  <button id="certsave" class="xbtn big">Save the picture</button>
+</dialog>
+
 <dialog id="credits" aria-labelledby="credh">
-  <div class="dh"><h2 id="credh">Pictures and thanks</h2><button id="credclose" aria-label="Close">✕</button></div>
+  <div class="dh"><h2 id="credh">Pictures and thanks</h2><button id="credclose" aria-label="Close"><svg class="ic " aria-hidden="true"><use href="#i-x"/></svg></button></div>
   <p>Sizes are rounded. Where science isn't sure (how big a quark is, what happens at the Planck length), the lab says so. Photos:</p>
   <ul id="credlist"></ul>
   <p class="dim">Atoms, cells, the cosmic web and other things no camera can photograph are drawn in code.</p>
@@ -82,6 +138,7 @@
 <script src="js/data.js"></script>
 <script src="js/art.js"></script>
 <script src="js/gl.js"></script>
+<script src="js/missions.js"></script>
 <script src="js/lab.js"></script>
 <script src="js/stations/universe.js"></script>
 <script src="js/stations/milkyway.js"></script>
@@ -100,5 +157,6 @@
 <script src="js/stations/proton.js"></script>
 <script src="js/stations/planck.js"></script>
 <script src="js/stations/bench.js"></script>
+<script src="js/quest.js"></script>
 </body>
 </html>
