@@ -2,7 +2,7 @@
 (function(){
 const MG=window.MG,D=MG.draw,TAU=Math.PI*2,AX=-3.2,Y=e=>-10.8+(-15-e),SUP=n=>String(n).replace(/-/g,'⁻').replace(/\d/g,d=>'⁰¹²³⁴⁵⁶⁷⁸⁹'[d]);
 MG.station({id:'planck',obj:'planck',icon:'❓',unit:1,span:28,bg:'space',scaleFree:true,
-  caption:()=>'Not a true-size picture: each tick is 10 times smaller than the one above it.',
+  learn:'<p>This is not a true-size picture. Every tick on the line is <b>10 times smaller</b> than the one above it.</p>',
   init(st){st.k=0;st.on=false},
   draw(v){const{c,t,st}=v,P=v.P,u=v.L(1),sm=u<20,F=k=>Math.max(10,Math.min(k,u*k/30));   // text shrinks with the picture on a small screen
     // the desert: from the limit of our measurements (1e-19) down to nearly the Planck length

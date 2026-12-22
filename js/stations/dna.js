@@ -22,7 +22,7 @@ MG.station({id:'dna',obj:'dna',icon:'🧬',unit:1e-9,span:16,bg:'micro',
     for(let i=0;i<N;i++){const y=Y0+i*STEP;for(const k of[0,1])if(Z(y,k)>=0)D.ball(c,...P(X(y,k,u),y),th*.62,'#ffb347')}
     // dimension marks
     const[wx,wy]=P(0,Y0+N*STEP+.7);D.arrow(c,wx,wy,P(1,0)[0]+0,wy,'#fff',1.5,6);D.arrow(c,wx,wy,P(-1,0)[0],wy,'#fff',1.5,6);D.text(c,'2 nm wide',wx,wy+16,13,'#fff');
-    const tx=P(3.2,0)[0];D.arrow(c,tx,P(0,Y0+.0)[1],tx,P(0,Y0+3.4)[1],'#ffd9a8',1.5,6);D.arrow(c,tx,P(0,Y0+3.4)[1],tx,P(0,Y0)[1],'#ffd9a8',1.5,6);D.text(c,'3.4 nm',tx+8,P(0,Y0+1.7)[1]-8,13,'#ffd9a8','left');D.text(c,'for one twist',tx+8,P(0,Y0+1.7)[1]+8,12,'#ffd9a8','left')},
+    const tx=P(3.2,0)[0];D.arrow(c,tx,P(0,Y0+.0)[1],tx,P(0,Y0+3.4)[1],'#ffd9a8',1.5,6);D.arrow(c,tx,P(0,Y0+3.4)[1],tx,P(0,Y0)[1],'#ffd9a8',1.5,6);D.text(c,'one full',tx+8,P(0,Y0+1.7)[1]-8,13,'#ffd9a8','left');D.text(c,'twist',tx+8,P(0,Y0+1.7)[1]+8,12,'#ffd9a8','left')},
   labels:v=>{const u=v.st.u,y=Y0+7*STEP+1.05;return[
     {at:[X(Y0+11*STEP,0,u),Y0+11*STEP],t:'Sugar-phosphate backbone',f:'The rails of the twisty ladder. Sugar and phosphate molecules joined in a long chain.',side:'l'},
     {at:[0,Y0+12*STEP+.05],t:'Base pair',f:'A rung of the ladder: two letters (bases) holding hands.',side:'r'},

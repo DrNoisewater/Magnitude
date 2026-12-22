@@ -23,7 +23,7 @@ MG.station({id:'virus',obj:'virus',icon:'🦠',unit:1e-8,span:26,bg:'micro',
     for(let i=0;i<=160;i++){const a=i*.31,d=r*(.18+.5*(i/160)*(.8+.2*Math.sin(i*.4)));i?c.lineTo(x+Math.cos(a)*d,y+Math.sin(a)*d*.95):c.moveTo(x+Math.cos(a)*d,y+Math.sin(a)*d)}c.stroke();
     c.strokeStyle='#ff6ad0';c.lineWidth=Math.max(2,u*.35);c.stroke();
     // inside shadow
-    D.text(c,'about 100 nm',x,y+r+u*3.7,13,'#ffd0dc')},
+  },
   labels:()=>{const sa=20/22*TAU+.1,ma=1.45,ra=24.8,rd=R*(.18+.5*.5*(.8+.2*Math.sin(16)));return[
     {at:[CX+Math.cos(sa)*(R+1.9),CY+Math.sin(sa)*(R+1.9)],t:'Spike protein',f:'The crown spikes the virus uses like keys to unlock and get inside our cells. "Corona" means crown.',side:'r'},
     {at:[CX+Math.cos(.5)*R*.985,CY+Math.sin(.5)*R*.985],t:'Envelope',f:'A greasy skin stolen from the last cell it grew in. Soap breaks it, which is why hand washing works.',side:'r'},

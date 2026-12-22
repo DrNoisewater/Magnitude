@@ -1,5 +1,15 @@
 # History (searched, not read)
 
+## Purpose overhaul 2026-12-22
+- User asked to level it up, make it look a lot nicer and "give it some real purpose". Answer: train your size sense.
+- New: journey map start page, three stars per stop, measuring jobs, size test, certificate, five colour zones, picture tiles instead of emoji.
+- The first question at a stop now comes before the text that answers it. The proton's pie chart waits for the guess.
+- Pictures: Everest redrawn (ridges, far ranges, sky by altitude), Milky Way is now NASA's picture with labels at measured arm distances
+  (Sun 26,000 light-years straight below the centre, picture 124,000 across), cosmic web, whale in the sea, atom trails.
+- Fixes: readouts no longer cover the picture (now in a dock); whale captions were dark on dark; tapped labels never lit up on stations with
+  moving labels; ruler was 8x wrong in the Solar System's inner view; ant was 6 mm on stage but 5 mm on its card; false precision
+  ("139,990 light-years"); wrong facts (Planck comparison, whale flipper and heart, galactic halo).
+
 ## Polish pass 2026-12-21
 - Speed: art.js textures lazy (were ~1 s of work before first paint); photos and planet maps on demand; DOM readouts
   cached; planets off screen skipped; font stylesheet no longer render-blocking; nucleus label no per-frame sort.

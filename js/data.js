@@ -18,7 +18,7 @@ MG.OBJECTS = [
 {id:'localgroup',name:'The Local Group',size:9.5e22,look:'art',col:'#c9b8ff',note:'across',
  kid:'Our galaxy\'s family: two big galaxies, the Milky Way and Andromeda, plus lots of little ones that tag along. Andromeda (right) is about twice as wide as ours.',
  fact:'About 10 million light-years across, with 80 or more galaxies held together by gravity. Andromeda and the Milky Way are 2.5 million light-years apart and moving toward each other.'},
-{id:'milkyway',name:'The Milky Way',size:9.5e20,look:'glow',img:'milkyway',col:'#ffe8c8',short:'Milky Way',note:'across',
+{id:'milkyway',name:'The Milky Way',size:9.4607e20,look:'glow',img:'milkyway',col:'#ffe8c8',short:'Milky Way',note:'across',
  kid:'Our home galaxy: a giant spinning pinwheel of hundreds of billions of stars. Our Sun is just one of them, out in one of the arms.',
  fact:'About 100,000 light-years across, with 100–400 billion stars. The Sun is about 26,000 light-years from the centre and takes about 230 million years to go round once. Nobody has photographed it from outside: the picture here is drawn from real measurements of its arms.'},
 {id:'solar',name:'The Solar System',size:9e12,look:'art',col:'#ffd27a',short:'Solar System',note:'across Neptune\'s orbit',
@@ -107,7 +107,7 @@ MG.OBJECTS = [
  fact:'Experiments show quarks are smaller than about 10⁻¹⁸ m. In today\'s physics they are treated as points.'},
 {id:'planck',name:'The Planck length',size:1.6e-35,look:'art',col:'#c9a8ff',short:'Planck',note:'',
  kid:'The tiniest length that physics can talk about. Here, space itself might bubble and fizz like foam. Smaller than this, "size" may stop meaning anything.',
- fact:'About 1.6 × 10⁻³⁵ m. "Quantum foam" is still theory and has not been observed. An atom is about as many times bigger than this as the universe is bigger than a grain of sand… and then some.'}
+ fact:'About 1.6 × 10⁻³⁵ m. "Quantum foam" is still theory and has not been observed. An atom is as many times bigger than this as the whole observable universe is bigger than a football pitch.'}
 ];
 
 /* Everyday things, for "if this were a marble…" comparisons. */
