@@ -1,34 +1,38 @@
 # Handoff notes
 
 ## Status (2026-12-22)
-"Give it a purpose" overhaul on `claude/tender-pascal-312484` (details in HISTORY.md, "Purpose overhaul 2026-12-22").
-Checked with a real browser: all 48 stars can be won, a full size test scores, the certificate opens. Not checked on a real phone.
+Second overhaul on `claude/tender-pascal-312484`. The user asked to tone down the quiz side: Magnitude is first a cool way to see sizes,
+in high graphical quality, with wonders people may never have seen. So: the front page is now a true-scale flight through real pictures.
+Stars, hidden sizes, guess-first, size test, certificate and notebook are gone; the lab stays as a quiet extra on `lab.html`.
+Checked in a headless browser on desktop and phone sizes. Not checked on a real phone.
 
-## Purpose layer
-- Three views, picked by the address: `#home` (journey), `#test` (size test), `#<station>` (lab). `route()` in `js/quest.js` decides; `body[data-view]` shows it.
-  Never give an element the id `home`, `test` or a station's id: the browser would scroll to it.
-- `js/lab.js` never touches progress. It calls `MG.hooks.*` (station, label, seen, guess, measured, tick), all defined in `js/quest.js`.
-- Measuring jobs are in `js/missions.js` (`MG.JOBS`), in the station's own units. If a station's drawing moves, move its job too.
-  `own:1` = the job's answer is the size on the card, so the card hides it until measured.
-- Saved in localStorage `magnitude-progress` (stars, test scores, name). Old notebook guesses count as Guess stars.
-- `--z` is the zone's colour (set on body); gold is only for stars.
-- `assets/thumb/*.webp` and `assets/img/sun_hero.webp` were rendered from the app's own art. The 3D renderer only paints
-  the part inside `MG.W` x `MG.H`, so set those before rendering to another canvas.
+## The flight
+- `js/wonders.js` is the list, biggest first, with the fields explained at the top. `m` = size of the thing (sets the order), `w` = real width of
+  the whole picture file in metres (sets the scale). Get `w` right: every comparison depends on it.
+- `js/voyage.js`: the camera follows van Wijk & Nuij zoom paths between neighbours; positions are relative to the nearest stop, so 61 powers of ten
+  stay exact. `foc` = where to aim a cropped picture. `glow:1` = light on black, painted with "screen" so no square edge shows.
+- Pictures load only when near; `hi/` versions load only when zoomed in.
+- "Compare" picks from `MG.KNOWN`; the choice is saved in localStorage `magnitude-ref`.
+- Old links (`/#whale`) are sent to `lab.html` by a small script at the top of `index.html`.
+- Test handles: `MG.voyage.jump('pluto')`, `.set(12.5)` (between stops), `.state()`.
+- Old visitors may still have `magnitude-progress` and `magnitude-notebook` saved. Nothing reads them; nothing deletes them.
+
+## Picture sources
+- Work: `cdn.esahubble.org`, `cdn.esawebb.org` (CC BY 4.0), `images-assets.nasa.gov`, `sdo.gsfc.nasa.gov` (public domain), Zenodo record files.
+- `web.webp` (cosmic web) is our own gravity simulation, 256³ particles. The Sun is recoloured from ultraviolet.
+- Everest: the source had a red marker and it was painted out.
 
 ## Lab structure
-- `js/lab.js`: the lab. Ladder (left / top strip on phone), stage canvas, dock (readouts and zoom, under the picture), panel tabs, ruler, tape, grid,
-  "how many of you", notebook (localStorage `magnitude-notebook`), callout layout, station switching (#hash).
+- `js/lab.js`: the lab. Ladder (left / top strip on phone), stage canvas, dock (readouts and zoom, under the picture), panel tabs (Look, Play, Measure), ruler, tape, grid,
+  "how many of you", callout layout, station switching (#hash).
   Station options added: `short` (phone ladder name), `caption(v)` (text line at the top of the stage), `scaleFree` (diagram stations: ruler, grid, measure, "how many of you" off).
 - Stage readouts only touch the DOM when their text changes.
 - Zoom (wheel and pinch) is around the pointer; two-finger drag pans; touch double-tap resets.
-  The station contract is the comment at the top of lab.js. `MG.lab` = experiment helpers (slider, guess, toggle, select…).
+  The station contract is the comment at the top of lab.js. `MG.lab` = experiment helpers (slider, guess, toggle, select…). `guess` is only a name now: it shows the question with its answer.
 - `js/stations/<id>.js`: one station each. Zoom is limited to ±1.5 powers of ten around the station.
 - L.slider does NOT fire oninput on creation; L.toggle / L.select do.
 - Earth station drives `MG.planet.def.earth.spin0` and `MG.lightDir`; the shell resets `MG.lightDir` on every switch.
 - Phone (<600 px wide): subject drawn at 72% width to leave room for callouts.
-
-## Plan
-The agreed science-lab plan and the old zoom-app decisions are in HISTORY.md.
 
 ## 3D planets
 - Loading: photos (`MG.photo(id)`) and planet maps (`MG.planet.has(id)`) download only when first drawn; the other
@@ -39,8 +43,10 @@ The agreed science-lab plan and the old zoom-app decisions are in HISTORY.md.
 - Headless screenshots need `--use-angle=swiftshader --enable-unsafe-swiftshader`.
 
 ## Dead ends
-- Wikimedia Commons refused this environment (HTTP 429), so microscope photos (cells, bacteria, virus, sand, hair, ant, fingerprint, Everest, whale) are drawn in code. A station can draw a photo from `assets/img/` if one is added later.
-- NASA images API works (images-api.nasa.gov) and is public domain.
+- Wikimedia Commons limits this environment hard (HTTP 429, wait 10 minutes, then again). Wanted from there: tardigrade, snowflake, diatom,
+  coccolith, E. coli, dust mite, butterfly scales, gold atoms, the M87 black hole photo. They go at the `//TINY` mark in `js/wonders.js`.
+- Journal figures (PMC, Zenodo) are small plates with letters on them: not good enough full screen.
+- `svs.gsfc.nasa.gov` sends you on to `science.nasa.gov`, which this environment blocks.
 
 ## Ideas not done
-- Real microscope photos (CDC PHIL / NIH are public domain) if a source becomes reachable.
+- More of the small world (see above): it has only pollen, blood, a phage and norovirus.

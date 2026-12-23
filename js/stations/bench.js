@@ -26,16 +26,15 @@ const S=MG.station({id:'bench',order:'end',name:'Comparison Bench',short:'Bench'
         if(x+3>=free&&x+3+w<=right-2){c.fillText(s,x+3,ty+5);free=x+3+w+8}}}},   // numbers never run into each other
   labels(v){const st=v.st,[big,small]=S.pair(st);return[{at:[-.3,-Math.min(.35,big.h/big.w/2*.7)],t:big.name,f:MG.fmt(big.size)+(big.note?' '+big.note:'')+'.',side:'l'},
     {at:[(st.sx-v.ox)/v.s,(st.sy-v.oy)/v.s],t:(st.tiny?'This dot is ':'')+lower(small.name),f:MG.fmt(small.size)+(small.note?' '+small.note:'')+'.',side:'r'}]},
-  exp(el,L,st){const opts=MG.OBJECTS.map(o=>[o.id,o.name]);L.h(el,'Pick two things');let out,gq,show;
+  exp(el,L,st){const opts=MG.OBJECTS.map(o=>[o.id,o.name]);L.h(el,'Pick two things');let out;
     const sa=L.select(el,'First',opts,st.a,v=>{st.a=v;upd()}),sb=L.select(el,'Second',opts,st.b,v=>{st.b=v;upd()});
     L.button(el,'⇄ Swap',()=>{[st.a,st.b]=[st.b,st.a];sa.value=st.a;sb.value=st.b;upd()}).className='xbtn ghost';
-    gq=document.createElement('div');el.appendChild(gq);show=L.button(el,'Just tell me',()=>{out.hidden=false;show.hidden=true});show.className='xbtn ghost';out=document.createElement('div');el.appendChild(out);
-    function upd(){if(!out)return;out.hidden=true;show.hidden=false;const[big,small]=S.pair(st),n=big.size/small.size,bn=lower(big.name),snm=lower(small.name);
+    out=document.createElement('div');el.appendChild(out);
+    function upd(){if(!out)return;const[big,small]=S.pair(st),n=big.size/small.size,bn=lower(big.name),snm=lower(small.name);
       const is=PLURAL.has(big.id)||big.id==='human'?'are':'is';
       const h=n<1.15?`${big.name} and ${snm} are about the same size.`:`${cap(bn)} ${is} <b>${MG.times(n)}</b> times bigger than ${snm}.`;
       const steps=Math.round(Math.log10(n));
       out.innerHTML=`<p class="big">${h}</p><p>If ${snm} ${PLURAL.has(small.id)?'were each':'were'} shrunk to the size of <b>a marble</b>, ${bn} would be <b>${MG.fmt(.015*n)}</b>: ${MG.familiar(.015*n)}.</p>`+
-        (steps?`<p class="dim">That's ${steps} zoom step${steps>1?'s':''} apart on the ladder (each step is ×10).</p>`:'');
-      gq.innerHTML='';if(n<2){out.hidden=false;show.hidden=true}else L.guess(gq,{onReveal(){out.hidden=false;show.hidden=true},q:`Guess first: how many times bigger is ${bn} than ${snm}?`,min:1,max:Math.max(1e3,n*1e3),log:true,value:Math.max(2,Math.sqrt(n)),fmt:v=>MG.times(v),answer:n,answerText:MG.times(n)+' times'})}
+        (steps?`<p class="dim">That's ${steps} zoom step${steps>1?'s':''} apart on the ladder (each step is ×10).</p>`:'')}
     upd()}});
 })();
